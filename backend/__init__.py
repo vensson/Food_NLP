@@ -1,0 +1,2 @@
+"""SmartFood AI Backend Package."""
+

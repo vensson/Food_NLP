@@ -1,0 +1,45 @@
+# .gitignore
+# .venv/
+# __pycache__/
+# *.py[cod]
+# *$py.class
+# .pytest_cache/
+# .env
+# *.db
+# *.sqlite3
+# frontend/node_modules/
+# frontend/dist/
+# models/checkpoints/
+# *.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Cache
+.pytest_cache/
+.cache/
+
+# Logs
+*.log
+
+# System
+.DS_Store
+Thumbs.db

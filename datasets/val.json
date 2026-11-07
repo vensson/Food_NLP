@@ -1,0 +1,1114 @@
+[
+  {
+    "text": "Kể cho tôi nghe một câu chuyện cười",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Cho mình hỏi tí",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "thank you bot",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Kiểm tra thành phần dị ứng món phở bò viên",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "phở bò viên"
+    }
+  },
+  {
+    "text": "Bớt 2 chè hạt sen",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "Món bún riêu cua đồng làm từ nguyên liệu gì",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "bún riêu cua đồng"
+    }
+  },
+  {
+    "text": "Hỏi giá phở chay nấm hương",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "phở chay nấm hương"
+    }
+  },
+  {
+    "text": "chao shop",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Quán có những loại món nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Xin chào nhà hàng",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "dia chi quan o dau",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Cho mình 2 bánh mì thịt nướng",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "bánh mì thịt nướng"
+    }
+  },
+  {
+    "text": "Tạm biệt nhé",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Kiểm tra đơn hàng của tôi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Tiến hành đặt hàng",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "phở chay nấm hương co nhung gi vay",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "phở chay nấm hương"
+    }
+  },
+  {
+    "text": "Cho mình danh sách món khô không cay",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Địa chỉ nhà hàng ở đâu",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Món cơm tấm sườn bì chả hôm nay còn không",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Quán mở cửa đến mấy giờ",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Thành phần của món chè hạt sen",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "cơm tấm sườn bì chả con ko shop",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Quán mở cửa đến mấy giờ",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Địa chỉ nhà hàng ở đâu",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Quán có những loại món nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Tiến hành đặt hàng",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Gợi ý cho mình món ăn trưa ngon miệng",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "hủ tiếu nam vang thuộc danh mục nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {
+      "food_name": "hủ tiếu nam vang"
+    }
+  },
+  {
+    "text": "Chào buổi trưa",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Chốt đơn",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "lẩu gà ta hầm hạt sen có thịt bò không",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "lẩu gà ta hầm hạt sen"
+    }
+  },
+  {
+    "text": "cơm gà xối mỡ vị như thế nào",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "cơm gà xối mỡ"
+    }
+  },
+  {
+    "text": "Xem giỏ hàng",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "Cho 1 phở bò tái nạm",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Phí giao hàng là bao nhiêu",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Nhà hàng có các nhóm món ăn nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Đặt 2 lẩu thái hải sản",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "lẩu thái hải sản"
+    }
+  },
+  {
+    "text": "Món phở bò tái nạm có cay không",
+    "intent": "ASK_SPICY_LEVEL",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Cảm ơn bạn nhiều, hẹn gặp lại",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Món phở gà ta lá chanh có chứa đậu nành không",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "phở gà ta lá chanh",
+      "allergen": "đậu nành"
+    }
+  },
+  {
+    "text": "bo 1 hủ tiếu nam vang",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "hủ tiếu nam vang"
+    }
+  },
+  {
+    "text": "Mô tả món bún huế chay giúp mình",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Gợi ý combo cho 4 người tầm 40.000đ",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 4
+    }
+  },
+  {
+    "text": "Món bún bò huế đã hết hàng chưa",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "bún bò huế"
+    }
+  },
+  {
+    "text": "Người bị dị ứng đậu phộng có ăn lẩu gà ta hầm hạt sen được không",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "lẩu gà ta hầm hạt sen",
+      "allergen": "đậu phộng"
+    }
+  },
+  {
+    "text": "Chốt đơn",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "lẩu gà ta hầm hạt sen bn tien vay bot",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "lẩu gà ta hầm hạt sen"
+    }
+  },
+  {
+    "text": "Nguyên liệu làm nên lẩu thái hải sản",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "lẩu thái hải sản"
+    }
+  },
+  {
+    "text": "Kể cho tôi nghe một câu chuyện cười",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Thủ đô của nước Pháp là gì",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Người bị dị ứng đậu phộng có ăn phở gà ta lá chanh được không",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "phở gà ta lá chanh"
+    }
+  },
+  {
+    "text": "Món cơm gà xối mỡ người không ăn cay ăn được không",
+    "intent": "ASK_SPICY_LEVEL",
+    "entities": {
+      "food_name": "cơm gà xối mỡ"
+    }
+  },
+  {
+    "text": "chè hạt sen là món như thế nào",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "bo 1 cơm tấm sườn bì chả",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Mô tả món phở bò tái nạm giúp mình",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Theo dõi đơn hàng",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "phở bò tái nạm co nhung gi vay",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Tìm cho tôi 2 món nước dưới 100.000đ",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Món chè hạt sen đã hết hàng chưa",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "Hủy món phở chay nấm hương trong giỏ",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "phở chay nấm hương"
+    }
+  },
+  {
+    "text": "Danh mục các món nước của quán",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Cho xem lại danh sách món đã chọn",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "phở bò tái nạm con ko shop",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Xác nhận đặt các món trong giỏ",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "dia chi quan o dau",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Bớt 3 bún huế chay",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "phở bò tái nạm gồm những nguyên liệu gì",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Tạm biệt nhé",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Tư vấn món gì nhẹ bụng thanh đạm",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Mô tả món cơm tấm sườn bì chả giúp mình",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Báo giá cho mình món phở bò viên",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "phở bò viên"
+    }
+  },
+  {
+    "text": "Cảm ơn bot nha",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Tôi có 60.000đ, đi 4 người, muốn ăn món nước và không cay",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 4
+    }
+  },
+  {
+    "text": "Một suất bún thịt nướng bao nhiêu tiền",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "bún thịt nướng"
+    }
+  },
+  {
+    "text": "Giới thiệu cho mình món cơm tấm sườn bì chả",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Món chè hạt sen có cay không",
+    "intent": "ASK_SPICY_LEVEL",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "goi y mon an toi",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Tôi có 200.000đ, đi 4 người, muốn ăn món nước và không cay",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 4
+    }
+  },
+  {
+    "text": "Toi di ung hai san, an mon bánh mì thịt nướng duoc ko",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "bánh mì thịt nướng"
+    }
+  },
+  {
+    "text": "Bạn có biết đá bóng không",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Chào bot nhé",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "kiem tra don hang",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "phở bò viên vị như thế nào",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "phở bò viên"
+    }
+  },
+  {
+    "text": "Tôi muốn ăn món nước dưới 40.000đ",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Gợi ý cho mình món ăn trưa ngon miệng",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "dia chi quan o dau",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "kiem tra don hang",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Độ cay của món bún chả hà nội thế nào",
+    "intent": "ASK_SPICY_LEVEL",
+    "entities": {
+      "food_name": "bún chả hà nội"
+    }
+  },
+  {
+    "text": "Gợi ý cho tôi các món không có thịt bò",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Mấy giờ rồi bot",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Tư vấn món gì nhẹ bụng thanh đạm",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Tôi có 60.000đ, đi 4 người, muốn ăn món nước và không cay",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 4
+    }
+  },
+  {
+    "text": "Hôm nay chứng khoán tăng hay giảm",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Có món nào đặc biệt của quán không",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "phở bò tái nạm gồm những nguyên liệu gì",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Bye quán",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Danh mục các món nước của quán",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Toi di ung hai san, an mon bún chả hà nội duoc ko",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "bún chả hà nội"
+    }
+  },
+  {
+    "text": "Bỏ một bún huế chay",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Xem giỏ hàng",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "Không lấy món lẩu gà ta hầm hạt sen nữa",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "lẩu gà ta hầm hạt sen"
+    }
+  },
+  {
+    "text": "Bỏ một cơm tấm sườn bì chả",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Xác nhận đơn hàng",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Chốt đơn",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Quán còn bán bún bò huế không",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "bún bò huế"
+    }
+  },
+  {
+    "text": "Hiện tại giỏ hàng có bao nhiêu tiền",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "Xác nhận đặt các món trong giỏ",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Gợi ý mâm cơm gia đình cho 2 người",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 2
+    }
+  },
+  {
+    "text": "Đơn hàng của tôi đang ở trạng thái nào rồi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Theo dõi đơn hàng",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Xóa phở chay nấm hương khỏi giỏ",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "phở chay nấm hương"
+    }
+  },
+  {
+    "text": "Hi bot",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Quán có những loại món nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Giới thiệu cho mình món bún huế chay",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Giá phở bò viên thế nào",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "phở bò viên"
+    }
+  },
+  {
+    "text": "phở bò tái nạm thuộc danh mục nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "goi y mon an toi",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "lẩu thái hải sản có thịt bò không",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "lẩu thái hải sản"
+    }
+  },
+  {
+    "text": "Đơn hàng của tôi đang ở trạng thái nào rồi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Món phở gà ta lá chanh ăn có ngon không, hương vị ra sao",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "phở gà ta lá chanh"
+    }
+  },
+  {
+    "text": "Đi nhóm 5 người thì nên gọi những món gì ngân sách 60.000đ",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 5
+    }
+  },
+  {
+    "text": "Quán có những loại món nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Theo dõi đơn hàng",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "bún riêu cua đồng vị như thế nào",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "bún riêu cua đồng"
+    }
+  },
+  {
+    "text": "Tôi có 200.000đ, đi 2 người, muốn ăn món nước và không cay",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 2
+    }
+  },
+  {
+    "text": "Cho 1 phở gà ta lá chanh",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "phở gà ta lá chanh"
+    }
+  },
+  {
+    "text": "bún huế chay có thịt bò không",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Đơn hàng của tôi đang ở trạng thái nào rồi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Thời tiết hôm nay thế nào",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "them vao gio 3 bún thịt nướng",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "bún thịt nướng"
+    }
+  },
+  {
+    "text": "Có món nào không cay dưới 50k không",
+    "intent": "FIND_FOOD",
+    "entities": {
+      "max_price": 50000
+    }
+  },
+  {
+    "text": "Gợi ý combo cho 2 người tầm 60.000đ",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 2
+    }
+  },
+  {
+    "text": "Tìm món bún riêu cua đồng",
+    "intent": "FIND_FOOD",
+    "entities": {
+      "food_name": "bún riêu cua đồng"
+    }
+  },
+  {
+    "text": "lẩu thái hải sản thuộc danh mục nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {
+      "food_name": "lẩu thái hải sản"
+    }
+  },
+  {
+    "text": "Quán còn bán phở bò tái nạm không",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Báo giá cho mình món bún huế chay",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Xóa phở bò viên khỏi giỏ",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "phở bò viên"
+    }
+  },
+  {
+    "text": "Thành phần của món bánh mì thịt nướng",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "bánh mì thịt nướng"
+    }
+  },
+  {
+    "text": "Mình thích ăn món nước, gợi ý giúp mình",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Bây giờ còn phục vụ hủ tiếu nam vang không",
+    "intent": "ASK_AVAILABILITY",
+    "entities": {
+      "food_name": "hủ tiếu nam vang"
+    }
+  },
+  {
+    "text": "Chào bạn",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Cho tôi 3 hủ tiếu nam vang và 3 nước dừa tươi",
+    "intent": "ADD_TO_CART",
+    "entities": {
+      "food_name": "hủ tiếu nam vang",
+      "drink_name": "nước dừa tươi"
+    }
+  },
+  {
+    "text": "Cho mình hỏi tí",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "thank you bot",
+    "intent": "GOODBYE",
+    "entities": {}
+  },
+  {
+    "text": "Nhà hàng có các nhóm món ăn nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Báo giá cho mình món phở gà ta lá chanh",
+    "intent": "ASK_PRICE",
+    "entities": {
+      "food_name": "phở gà ta lá chanh"
+    }
+  },
+  {
+    "text": "Bớt 1 bún riêu cua đồng",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "bún riêu cua đồng"
+    }
+  },
+  {
+    "text": "bún huế chay thuộc danh mục nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "Chào buổi sáng",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Toi di ung hai san, an mon cơm tấm sườn bì chả duoc ko",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Quán có những loại món nào",
+    "intent": "ASK_FOOD_CATEGORY",
+    "entities": {}
+  },
+  {
+    "text": "Xác nhận đơn hàng",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Món bún riêu cua đồng ăn có ngon không, hương vị ra sao",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "bún riêu cua đồng"
+    }
+  },
+  {
+    "text": "Tôi bị dị ứng gluten, món phở bò viên có ăn được không",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "phở bò viên",
+      "allergen": "gluten"
+    }
+  },
+  {
+    "text": "Chào buổi sáng",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Hủy món lẩu gà ta hầm hạt sen trong giỏ",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "lẩu gà ta hầm hạt sen"
+    }
+  },
+  {
+    "text": "Gợi ý mâm cơm gia đình cho 4 người",
+    "intent": "RECOMMEND_COMBO",
+    "entities": {
+      "person_count": 4
+    }
+  },
+  {
+    "text": "Có món nào đặc biệt của quán không",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Có món canh nào ăn trưa không",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Cho mình danh sách món khô không cay",
+    "intent": "FIND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Địa chỉ nhà hàng ở đâu",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Mô tả món cơm tấm sườn bì chả giúp mình",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Chào buổi sáng",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Tư vấn món gì nhẹ bụng thanh đạm",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Hủy món bún huế chay trong giỏ",
+    "intent": "REMOVE_FROM_CART",
+    "entities": {
+      "food_name": "bún huế chay"
+    }
+  },
+  {
+    "text": "xem gio hang",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "Quán mở cửa đến mấy giờ",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Món phở chay nấm hương làm từ nguyên liệu gì",
+    "intent": "ASK_INGREDIENTS",
+    "entities": {
+      "food_name": "phở chay nấm hương"
+    }
+  },
+  {
+    "text": "Kiểm tra giỏ hàng",
+    "intent": "VIEW_CART",
+    "entities": {}
+  },
+  {
+    "text": "Gợi ý cho mình món ăn trưa ngon miệng",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  },
+  {
+    "text": "Địa chỉ nhà hàng ở đâu",
+    "intent": "ASK_RESTAURANT_INFO",
+    "entities": {}
+  },
+  {
+    "text": "Món phở gà ta lá chanh ăn có ngon không, hương vị ra sao",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "phở gà ta lá chanh"
+    }
+  },
+  {
+    "text": "Kể cho tôi nghe một câu chuyện cười",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Kiểm tra thành phần dị ứng món cơm tấm sườn bì chả",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả"
+    }
+  },
+  {
+    "text": "Thời tiết hôm nay thế nào",
+    "intent": "UNKNOWN",
+    "entities": {}
+  },
+  {
+    "text": "Kiểm tra đơn hàng của tôi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Toi di ung hai san, an mon chè hạt sen duoc ko",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "chè hạt sen"
+    }
+  },
+  {
+    "text": "Xác nhận đơn hàng",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Tôi đồng ý chốt đơn",
+    "intent": "CREATE_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Món phở bò tái nạm ăn có ngon không, hương vị ra sao",
+    "intent": "ASK_DESCRIPTION",
+    "entities": {
+      "food_name": "phở bò tái nạm"
+    }
+  },
+  {
+    "text": "Quán có món bún chả hà nội không",
+    "intent": "FIND_FOOD",
+    "entities": {
+      "food_name": "bún chả hà nội"
+    }
+  },
+  {
+    "text": "Chào buổi trưa",
+    "intent": "GREETING",
+    "entities": {}
+  },
+  {
+    "text": "Kiểm tra đơn hàng của tôi",
+    "intent": "TRACK_ORDER",
+    "entities": {}
+  },
+  {
+    "text": "Món cơm tấm sườn bì chả có chứa đậu nành không",
+    "intent": "ASK_ALLERGENS",
+    "entities": {
+      "food_name": "cơm tấm sườn bì chả",
+      "allergen": "đậu nành"
+    }
+  },
+  {
+    "text": "goi y mon an toi",
+    "intent": "RECOMMEND_FOOD",
+    "entities": {}
+  }
+]
