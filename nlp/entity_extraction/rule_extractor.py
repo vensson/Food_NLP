@@ -33,10 +33,10 @@ class RuleBasedEntityExtractor:
     ]
 
     SPICY_PATTERNS: List[Tuple[str, str]] = [
-        (r"\b(không cay|ko cay|k cay|chẳng cay|không ăn cay|dị ứng cay)\b", "NONE"),
-        (r"\b(ít cay|cay nhẹ|hơi cay|the nhẹ)\b", "MILD"),
-        (r"\b(cay nồng|siêu cay|rất cay|thật cay|cực cay)\b", "HOT"),
-        (r"\b(cay vừa|vừa cay|ăn cay|món cay|có vị cay|cay)\b", "MEDIUM"),
+        (r"\b(không cay|ko cay|k cay|chẳng cay|không ăn cay|dị ứng cay|cấp độ\s*0|cấp\s*0)\b", "NONE"),
+        (r"\b(ít cay|cay nhẹ|hơi cay|the nhẹ|cấp độ\s*[1-2]|cấp\s*[1-2]|level\s*[1-2])\b", "MILD"),
+        (r"\b(cay nồng|siêu cay|rất cay|thật cay|cực cay|cấp độ\s*[4-7]|cấp\s*[4-7]|level\s*[4-7])\b", "HOT"),
+        (r"\b(cay vừa|vừa cay|ăn cay|món cay|có vị cay|cấp độ\s*3|cấp\s*3|level\s*3|cay)\b", "MEDIUM"),
     ]
 
     FLAVOR_PATTERNS: List[Tuple[str, str]] = [
@@ -248,14 +248,17 @@ class RuleBasedEntityExtractor:
                 entities["max_price"] = int(max_match.group(1))
             else:
                 min_match = re.search(
-                    r"(?:trên|từ|ít nhất|tối thiểu|trở lên)\s*(\d{4,8})\s*đồng",
+                    r"(?:trên|hơn|lớn hơn|cao hơn|từ|ít nhất|tối thiểu|trở lên)\s*(\d{4,8})\s*đồng",
                     text,
                 )
                 if min_match:
                     entities["min_price"] = int(min_match.group(1))
                 elif prep.extracted_money_values:
-                    # Fallback if a money amount is mentioned in a food search / budget context
-                    entities["max_price"] = prep.extracted_money_values[0]
+                    # Fallback check if price expression indicated greater-than
+                    if any(w in text for w in ("trên", "hơn", "cao hơn", "lớn hơn", "từ", "trở lên")):
+                        entities["min_price"] = prep.extracted_money_values[0]
+                    else:
+                        entities["max_price"] = prep.extracted_money_values[0]
 
         # 2. Extract PERSON_COUNT (e.g. "đi 3 người", "cho 4 người")
         person_match = re.search(r"\b(\d{1,2})\s*(?:người|khách|suất ăn nhóm|bạn)\b", text)

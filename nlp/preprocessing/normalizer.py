@@ -339,8 +339,12 @@ class VietnameseTextPreprocessor:
         # 5. Token-level normalization for remaining abbreviations / unaccented words
         raw_tokens = working.strip().split()
         norm_tokens: List[str] = []
-        for tok in raw_tokens:
+        for i, tok in enumerate(raw_tokens):
             clean_tok = tok.strip("?.!")
+            if clean_tok == "quan":
+                if norm_tokens and norm_tokens[-1] in ("liên", "cơ", "bảo"):
+                    norm_tokens.append("quan")
+                    continue
             if clean_tok in cls.TOKEN_MAP:
                 mapped = cls.TOKEN_MAP[clean_tok]
                 norm_tokens.extend(mapped.split())

@@ -81,7 +81,7 @@ class CulinaryRAGPipeline:
                 pass
 
         # 2. Local NLP Mode (Deterministic Grounded NLG)
-        response_text = self._local_nlg_response(intent, entities, sql_data, retrieved_docs)
+        response_text = self._local_nlg_response(intent, entities, sql_data, retrieved_docs, user_query=user_query)
         return {
             "text": response_text,
             "sources": [d["title"] for d in retrieved_docs],
@@ -93,10 +93,31 @@ class CulinaryRAGPipeline:
         intent: str,
         entities: Dict[str, Any],
         sql_data: Dict[str, Any],
-        retrieved_docs: List[Dict[str, Any]]
+        retrieved_docs: List[Dict[str, Any]],
+        user_query: str = ""
     ) -> str:
+        q_lower = (user_query or "").lower().strip()
+
+        # 0. Check GIF / Image requests
+        if any(w in q_lower for w in ("[gif]", "gif", "gửi ảnh", "cho xem ảnh", "hình ảnh", "meme", "sticker")):
+            return (
+                "Dạ SmartFood AI hiện tại hoạt động dưới dạng văn bản và chưa hỗ trợ gửi hình ảnh/GIF. "
+                "Quý khách có thể xem danh sách thực đơn bằng cách nói 'Xem menu' hoặc chọn món trực tiếp trên trang chủ ạ!"
+            )
+
+        # 0.1 Check Out-of-Domain questions
+        if intent == "UNKNOWN":
+            ood_keywords = ("thời tiết", "mấy giờ", "nhiệt độ", "thủ đô", "tổng thống", "chứng khoán", "giá vàng",
+                            "chuyện cười", "hát", "code", "phương trình", "ai tạo ra", "tuổi", "người yêu")
+            if any(w in q_lower for w in ood_keywords) or not retrieved_docs:
+                return (
+                    "Dạ SmartFood AI là trợ lý chuyên về ẩm thực và thực đơn của nhà hàng. "
+                    "Câu hỏi này nằm ngoài phạm vi hỗ trợ của em. Quý khách có thể hỏi em về thực đơn ('Xem menu'), "
+                    "tìm món ('Tìm món nước không cay'), hoặc kiểm tra giá món ăn nhé ạ!"
+                )
+
         # Check if RAG document matched general restaurant info / policy
-        if retrieved_docs and intent in ("ASK_RESTAURANT_INFO", "UNKNOWN", "ASK_ALLERGENS"):
+        if retrieved_docs and intent in ("ASK_RESTAURANT_INFO", "ASK_ALLERGENS"):
             top_doc = retrieved_docs[0]
             if intent == "ASK_RESTAURANT_INFO" or not sql_data.get("foods"):
                 return f"{top_doc['content']}"
@@ -158,7 +179,14 @@ class CulinaryRAGPipeline:
             if foods:
                 names = [f"• {f['name']} ({f['price']:,}đ)" for f in foods[:4]]
                 list_str = "\n".join(names)
-                return f"Dạ, dựa trên yêu cầu của quý khách, em xin đề xuất các món phù hợp nhất:\n{list_str}\nQuý khách muốn xem chi tiết hoặc thêm món nào vào giỏ không ạ?"
+                search_t = sql_data.get("search_type")
+                if search_t == "best_seller":
+                    intro = "Dạ các món bán chạy nhất và được yêu thích nhất hôm nay gồm:"
+                elif search_t == "price_asc":
+                    intro = "Dạ các món có giá ưu đãi và tiết kiệm nhất tại quán gồm:"
+                else:
+                    intro = "Dạ, dựa trên yêu cầu của quý khách, em xin đề xuất các món phù hợp nhất:"
+                return f"{intro}\n{list_str}\nQuý khách muốn xem chi tiết hoặc thêm món nào vào giỏ không ạ?"
             return "Dạ rất tiếc, hiện tại không có món ăn nào khớp với toàn bộ các điều kiện lọc của quý khách. Quý khách có thể nới lỏng ngân sách hoặc đổi tiêu chí tìm kiếm xem sao ạ!"
 
         if intent == "RECOMMEND_COMBO":
@@ -175,7 +203,10 @@ class CulinaryRAGPipeline:
             return f"Dạ đã thêm thành công: {items_str} vào giỏ hàng! Hiện tại giỏ hàng của quý khách có tổng tiền là {total:,} đồng. Quý khách có muốn chọn thêm món gì nữa không hay muốn chốt đơn luôn ạ?"
 
         if intent == "REMOVE_FROM_CART":
-            return f"Dạ đã cập nhật lại giỏ hàng theo yêu cầu của quý khách. Tổng tiền giỏ hàng hiện tại là {sql_data.get('total_amount', 0):,} đồng ạ."
+            del_name = sql_data.get("removed_food_name")
+            name_str = f" món {del_name}" if del_name else ""
+            total = sql_data.get("total_amount", 0)
+            return f"Dạ đã xóa thành công{name_str} khỏi giỏ hàng! Tổng tiền giỏ hàng hiện tại là {total:,} đồng ạ."
 
         if intent == "VIEW_CART":
             items = sql_data.get("cart_items", [])
@@ -198,6 +229,25 @@ class CulinaryRAGPipeline:
                 last_order = orders[0]
                 return f"Đơn hàng mã #{last_order['order_code']} của quý khách hiện đang ở trạng thái: {last_order['status']}. Tổng tiền: {last_order['total_amount']:,}đ."
             return "Quý khách chưa có đơn hàng nào gần đây ạ."
+
+        if intent == "ASK_FOOD_CATEGORY":
+            foods = sql_data.get("foods", [])
+            is_order_intent = any(w in q_lower for w in ("order", "đặt món", "gọi món", "mua món"))
+            prefix = "Dạ quý khách muốn đặt món gì ạ? Thực đơn các món nổi bật gồm:\n" if is_order_intent else "Thực đơn các món nổi bật của quán gồm:\n"
+            suffix = "\n\nQuý khách có thể gõ tên món kèm số lượng (ví dụ: 'Cho tôi 2 phở bò tái nạm') để em thêm vào giỏ nhé ạ!" if is_order_intent else "\n\nQuý khách muốn tìm theo khẩu vị (món nước, món khô, món chay, không cay) hay mức giá cụ thể nào ạ?"
+            if foods:
+                names = [f"• {f['name']} ({f['price']:,}đ)" for f in foods[:6]]
+                list_str = "\n".join(names)
+                return f"{prefix}{list_str}{suffix}"
+            return "Thực đơn quán phục vụ đa dạng các món Phở, Bún bò Huế, Bún riêu, Cơm tấm, Cơm gà và Trà đào. Quý khách muốn tham khảo nhóm món nào ạ?"
+
+        if intent == "ASK_DESCRIPTION":
+            foods = sql_data.get("foods", [])
+            if foods:
+                f = foods[0]
+                desc = f.get("description", "Món ăn truyền thống thơm ngon đậm đà.")
+                return f"Món {f['name']}: {desc} Giá niêm yết: {f['price']:,} đồng/suất ({f.get('serving_size', '1 người')}). Quý khách có muốn đặt món này không ạ?"
+            return "Dạ nhà hàng chưa tìm thấy thông tin mô tả chi tiết cho món ăn này ạ."
 
         return "Dạ em là trợ lý tư vấn ẩm thực của nhà hàng. Anh/chị có thể hỏi về giá, nguyên liệu, độ cay, tìm món theo ngân sách hoặc yêu cầu gợi ý combo ạ!"
 

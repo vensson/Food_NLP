@@ -68,10 +68,35 @@ class DialogueStateManager:
         if "bỏ điều kiện cay" in text:
             current_state.spicy_level = None
 
+        # 3.1 Clear or update diet conditions
+        if any(w in text for w in ("bỏ ăn chay", "bỏ món chay", "bỏ điều kiện chay", "không ăn chay nữa")):
+            current_state.diet_type = None
+        elif any(w in text for w in ("món mặn", "đồ mặn", "ăn mặn")):
+            current_state.diet_type = "NON_VEGETARIAN"
+        elif any(w in text for w in ("món chay", "đồ chay", "ăn chay", "thuần chay")):
+            current_state.diet_type = "VEGETARIAN"
+
         # 4. Accumulate or update constraints from extracted slots
         if "food_name" in extracted_entities:
             current_state.food_name = extracted_entities["food_name"]
             current_state.last_referenced_food = extracted_entities["food_name"]
+        elif intent in ("FIND_FOOD", "RECOMMEND_FOOD", "ASK_FOOD_CATEGORY"):
+            # When searching or browsing menu, clear locked single food_name
+            current_state.food_name = None
+
+        # Reset filters if asking for broad/top recommendations
+        if any(w in text for w in ("ngon nhất", "bán chạy", "hot nhất", "phổ biến", "quán có gì ngon", "nên ăn gì")):
+            if "min_price" not in extracted_entities:
+                current_state.min_price = None
+            if "max_price" not in extracted_entities:
+                current_state.max_price = None
+            if "spicy_level" not in extracted_entities:
+                current_state.spicy_level = None
+            if "food_style" not in extracted_entities:
+                current_state.food_style = None
+            if "diet_type" not in extracted_entities:
+                current_state.diet_type = None
+            current_state.food_name = None
 
         if "food_style" in extracted_entities:
             current_state.food_style = extracted_entities["food_style"]
@@ -87,9 +112,13 @@ class DialogueStateManager:
 
         if "max_price" in extracted_entities:
             current_state.max_price = extracted_entities["max_price"]
+            if "min_price" not in extracted_entities:
+                current_state.min_price = None
 
         if "min_price" in extracted_entities:
             current_state.min_price = extracted_entities["min_price"]
+            if "max_price" not in extracted_entities:
+                current_state.max_price = None
 
         if "person_count" in extracted_entities:
             current_state.person_count = extracted_entities["person_count"]

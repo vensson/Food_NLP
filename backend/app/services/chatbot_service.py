@@ -1,5 +1,6 @@
 """Chatbot Orchestrator Service integrating NLP modules with SQL repository and RAG."""
 import json
+import re
 import time
 import uuid
 from typing import Dict, Any, List, Optional
@@ -34,6 +35,7 @@ class ChatbotService:
         session_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         start_time = time.time()
+        session_key = session_key or conversation_uid
 
         # 1. Get or create conversation record
         conv = None
@@ -89,10 +91,20 @@ class ChatbotService:
             sql_data["total_amount"] = cart_resp["total_amount"]
 
         elif detected_intent == "REMOVE_FROM_CART":
-            if updated_state.food_name:
-                f_match = next((f for f in all_foods if updated_state.food_name.lower() in f["name"].lower()), None)
+            target_del = extracted_entities.get("food_name") or updated_state.food_name
+            if not target_del:
+                m_del = re.search(r"\b(?:hủy|huỷ|bỏ|xóa|xoá|bớt|trừ)\s+(?:món\s+|phần\s+|tô\s+|suất\s+|đĩa\s+|ly\s+)?([a-zA-Z0-9_\s\u00C0-\u024F\u1EA0-\u1EF9]+)", raw_message, re.IGNORECASE)
+                if m_del:
+                    target_del = m_del.group(1).strip()
+
+            if target_del:
+                # Strip trailing price/hyphens like "- 40,000đ"
+                target_del = re.sub(r"[-–—]?\s*\d+(?:[.,]\d+)?\s*(?:k|đ|đồng|vnd)?\s*$", "", target_del, flags=re.IGNORECASE).strip()
+                f_match = next((f for f in all_foods if target_del.lower() in f["name"].lower() or f["slug"] in target_del.lower() or f["name"].lower() in target_del.lower()), None)
                 if f_match:
-                    CartService.remove_item(db, cart, f_match["id"], updated_state.quantity)
+                    CartService.remove_item(db, cart, f_match["id"], updated_state.quantity or 1)
+                    sql_data["removed_food_name"] = f_match["name"]
+
             cart_resp = CartService.get_cart_response(db, cart)
             sql_data["cart_items"] = cart_resp["items"]
             sql_data["total_amount"] = cart_resp["total_amount"]
@@ -102,34 +114,135 @@ class ChatbotService:
             sql_data["cart_items"] = cart_resp["items"]
             sql_data["total_amount"] = cart_resp["total_amount"]
 
-        # Food search / Recommendation intents
-        elif detected_intent in ("FIND_FOOD", "RECOMMEND_FOOD", "ASK_PRICE", "ASK_INGREDIENTS", "ASK_AVAILABILITY", "ASK_SPICY_LEVEL", "ASK_ALLERGENS"):
-            # Check if querying a specific food by name
-            target_food_name = updated_state.food_name or extracted_entities.get("food_name")
-            if target_food_name:
-                matched = [f for f in all_foods if target_food_name.lower() in f["name"].lower() or f["slug"] in target_food_name.lower()]
+        # Menu viewing intent
+        elif detected_intent == "ASK_FOOD_CATEGORY":
+            sql_data["foods"] = all_foods[:8]
+
+        # Multi-condition Food Search / Recommendation intents
+        elif detected_intent in ("FIND_FOOD", "RECOMMEND_FOOD"):
+            raw_lower = raw_message.lower()
+            sort_by = "rating"
+            if any(w in raw_lower for w in ("bán chạy", "hot nhất", "ngon nhất", "phổ biến", "bán chạy nhất")):
+                sort_by = "best_seller"
+            elif any(w in raw_lower for w in ("giảm giá", "khuyến mãi", "ưu đãi", "rẻ", "tiết kiệm")):
+                sort_by = "price_asc"
+
+            # Determine food style or drink intent
+            target_style = updated_state.food_style
+            if any(w in raw_lower for w in ("nước uống", "đồ uống", "thức uống", "giải khát")):
+                target_style = "DRINK"
+            elif any(w in raw_lower for w in ("món nước", "hủ tiếu", "phở", "bún nước", "mì nước")):
+                target_style = "SOUP"
+
+            # Keyword search (tea, coffee, desserts, bread, etc.)
+            search_keyword = None
+            if any(w in raw_lower for w in ("các loại trà", "loại trà", "về trà", "trà")):
+                search_keyword = "trà"
+            elif any(w in raw_lower for w in ("cà phê", "cafe")):
+                search_keyword = "cà phê"
+            elif any(w in raw_lower for w in ("chè",)):
+                search_keyword = "chè"
+            elif any(w in raw_lower for w in ("bánh mì", "bánh mỳ")):
+                search_keyword = "bánh mì"
+
+            # Ingredient search
+            target_ingredients = list(updated_state.included_ingredients)
+            if "ingredient" in extracted_entities and extracted_entities["ingredient"] not in target_ingredients:
+                target_ingredients.append(extracted_entities["ingredient"])
+            if any(w in raw_lower for w in ("liên quan đến gà", "liên quan tới gà", "món gà", "thịt gà", "về gà", "gà")) and "thịt gà" not in target_ingredients:
+                target_ingredients.append("thịt gà")
+            if any(w in raw_lower for w in ("liên quan đến bò", "liên quan tới bò", "món bò", "thịt bò", "về bò", "bò")) and "thịt bò" not in target_ingredients:
+                target_ingredients.append("thịt bò")
+            if any(w in raw_lower for w in ("liên quan đến tôm", "món tôm", "tôm tươi", "tôm")) and "tôm tươi" not in target_ingredients:
+                target_ingredients.append("tôm tươi")
+            if any(w in raw_lower for w in ("liên quan đến cá", "món cá", "cá lóc", "chả cá")) and "cá" not in target_ingredients:
+                target_ingredients.append("cá")
+
+            food_in_msg = extracted_entities.get("food_name")
+            if food_in_msg and food_in_msg not in ("gà", "bò", "tôm", "cá", "heo"):
+                matched = [f for f in all_foods if food_in_msg.lower() in f["name"].lower() or f["slug"] in food_in_msg.lower()]
                 sql_data["foods"] = matched
+                updated_state.food_name = matched[0]["name"] if matched else food_in_msg
             else:
-                # Multi-condition filtering
+                updated_state.food_name = None
                 matched = RecommendationEngine.recommend_single(
                     all_foods,
-                    food_style=updated_state.food_style,
+                    food_style=target_style,
                     diet_type=updated_state.diet_type,
                     spicy_level=updated_state.spicy_level,
                     max_price=updated_state.max_price,
+                    min_price=updated_state.min_price,
                     excluded_ingredients=updated_state.excluded_ingredients,
-                    top_k=5
+                    included_ingredients=target_ingredients if target_ingredients else None,
+                    keyword=search_keyword,
+                    top_k=5,
+                    sort_by=sort_by
                 )
+                if not matched and (updated_state.min_price or updated_state.max_price):
+                    # Gracefully relax stale price constraints to prevent dead-end in multi-turn
+                    updated_state.min_price = None
+                    updated_state.max_price = None
+                    matched = RecommendationEngine.recommend_single(
+                        all_foods,
+                        food_style=target_style,
+                        diet_type=updated_state.diet_type,
+                        spicy_level=updated_state.spicy_level,
+                        excluded_ingredients=updated_state.excluded_ingredients,
+                        included_ingredients=target_ingredients if target_ingredients else None,
+                        keyword=search_keyword,
+                        top_k=5,
+                        sort_by=sort_by
+                    )
+                if not matched:
+                    # Final fallback: recommend top-rated dishes
+                    matched = RecommendationEngine.recommend_single(
+                        all_foods,
+                        top_k=4,
+                        sort_by="rating"
+                    )
                 sql_data["foods"] = matched
+                sql_data["search_type"] = sort_by
+
+        # Specific food attribute queries
+        elif detected_intent in ("ASK_PRICE", "ASK_INGREDIENTS", "ASK_AVAILABILITY", "ASK_SPICY_LEVEL", "ASK_ALLERGENS", "ASK_DESCRIPTION"):
+            target_food_name = extracted_entities.get("food_name") or updated_state.food_name
+            if not target_food_name:
+                m = re.search(
+                    r"(?:giá\s+(?:món|của\s+món)?|món|về\s+món|giới\s+thiệu\s+món)\s+([a-zA-Z0-9_\s\u00C0-\u024F\u1EA0-\u1EF9]+?)(?:\s+(?:giá|bao nhiêu|có|còn|hết|chứa|làm|đi)|\s*$|\?)",
+                    raw_message,
+                    re.IGNORECASE,
+                )
+                if m:
+                    target_food_name = m.group(1).strip()
+
+            if target_food_name:
+                matched = [f for f in all_foods if target_food_name.lower() in f["name"].lower() or f["slug"] in target_food_name.lower()]
+                sql_data["foods"] = matched
+                if matched:
+                    updated_state.food_name = matched[0]["name"]
+            else:
+                sql_data["foods"] = []
+
+            # If spice level query has no specific food, suggest foods matching that spice level
+            if detected_intent == "ASK_SPICY_LEVEL" and not sql_data["foods"]:
+                spicy_target = updated_state.spicy_level or "HOT"
+                spicy_matched = [f for f in all_foods if f.get("spicy_level") == spicy_target]
+                if spicy_matched:
+                    sql_data["foods"] = spicy_matched[:4]
+                    detected_intent = "FIND_FOOD"
 
         elif detected_intent == "RECOMMEND_COMBO":
-            budget = updated_state.max_price or 200000
-            p_count = updated_state.person_count or 2
+            clean_text = re.sub(r"[^\w\s]", " ", raw_message.lower())
+            p_m = re.search(r"\b(?:cho|đi|nhóm|hợp\s+với|dành\s+cho|với)\s+(\d+)\s+người\b", clean_text)
+            p_count = int(p_m.group(1)) if p_m else (updated_state.person_count or 2)
+            # Budget must scale with person count
+            budget = max(updated_state.max_price or 0, 80000 * p_count)
             combo = RecommendationEngine.recommend_combo(
                 all_foods,
                 budget=budget,
                 person_count=p_count,
                 food_style=updated_state.food_style,
+                diet_type=updated_state.diet_type,
                 spicy_level=updated_state.spicy_level,
                 excluded_ingredients=updated_state.excluded_ingredients
             )

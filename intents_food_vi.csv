@@ -1,0 +1,255 @@
+text,intent
+Đặt món giúp tôi,order_food
+Tôi muốn đặt đồ ăn,order_food
+Cho tôi đặt 2 tô phở bò,order_food
+Đặt 1 phần cơm tấm sườn bì chả,order_food
+Cho mình gọi 3 ly trà đào cam sả,order_food
+Đặt đồ ăn cho tôi,order_food
+Order giúp tôi 2 bún bò huế,order_food
+Mình muốn gọi món ăn trưa,order_food
+Giao cho tôi 1 tô bún riêu cua tới phòng 302,order_food
+Đặt 2 phở gà không hành mang về,order_food
+Cho tôi 1 suất cơm gà xối mỡ giao đến KTX,order_food
+Tôi muốn mua 2 ly cà phê sữa đá,order_food
+Đặt đồ ăn trưa,order_food
+Lấy cho mình 1 tô bún mọc,order_food
+Đặt 3 phần bánh xèo tôm thịt,order_food
+Cho tôi gọi món ăn tối,order_food
+Đặt giúp tôi 1 phần cơm chiên hải sản,order_food
+Tôi cần đặt thức ăn bây giờ,order_food
+Ship cho tôi 2 phần phở trộn về nhà,order_food
+Gọi 1 tô bún chả Hà Nội,order_food
+Đặt cơm gà xé,order_food
+Đặt 1 hủ tiếu nam vang,order_food
+Mua giúp tôi 2 chai nước dừa,order_food
+Cho order 1 đĩa mì xào giòn,order_food
+Lấy 2 phần gỏi cuốn tôm thịt,order_food
+Đặt 1 suất lẩu thái hải sản,order_food
+Tôi muốn gọi 1 suất cơm bò lúc lắc,order_food
+Đặt hàng ngay,order_food
+Đặt món,order_food
+Gọi món,order_food
+Tôi muốn đặt món,order_food
+Order thức ăn,order_food
+Ship cho mình 2 phở bò tới công ty,order_food
+Giao 1 cơm tấm tới số 12 Nguyễn Huệ,order_food
+Cho tôi 2 tô phở tái,order_food
+Lấy 1 bún bò giò heo,order_food
+Gọi 2 ly trà đào,order_food
+Đặt đồ ăn đi,order_food
+Tôi muốn mua đồ ăn,order_food
+Bắt đầu đặt món,order_food
+Phở bò giá bao nhiêu,ask_price
+Giá của món cơm tấm là bao nhiêu,ask_price
+Bún bò huế bao nhiêu một tô,ask_price
+Trà đào cam sả giá bao nhiêu tiền,ask_price
+Cho tôi hỏi giá tô bún riêu,ask_price
+Một suất lẩu thái có giá thế nào,ask_price
+Cơm gà xối mỡ bao nhiêu tiền một phần,ask_price
+Giá cả các món nước thế nào,ask_price
+Bánh flan caramen bao nhiêu tiền một cái,ask_price
+Bún chả Hà Nội giá bao nhiêu,ask_price
+Hủ tiếu nam vang bán giá bao nhiêu,ask_price
+Món này bao nhiêu tiền vậy bot,ask_price
+Giá tô phở đặc biệt là bao nhiêu,ask_price
+Một ly cà phê sữa đá giá bao nhiêu,ask_price
+Giá bún mọc sườn non thế nào,ask_price
+Cho mình xin giá món bánh xèo,ask_price
+Cơm chiên hải sản giá bao nhiêu một đĩa,ask_price
+Giá tiền của canh nấm hạt sen,ask_price
+Bao nhiêu tiền một tô bún bò,ask_price
+Giá bao nhiêu một phần,ask_price
+Món này bao nhiêu tiền,ask_price
+Giá thế nào,ask_price
+Cho xem bảng giá món phở gà,ask_price
+Gỏi cuốn bao nhiêu 1 đĩa,ask_price
+Món trà sen vàng bán giá bao nhiêu,ask_price
+Tìm món ăn dưới 50k,find_food
+Tìm món nước không cay,find_food
+Có món chay nào thanh đạm không,find_food
+Gợi ý cho tôi món ăn trưa ngon,find_food
+Tôi muốn tìm món khô ăn no,find_food
+Quán có món gì ít cay không,find_food
+Tìm món nào không có thịt bò,find_food
+Tư vấn món ăn tối cho 2 người,find_food
+Có món nào chua ngọt dễ ăn không,find_food
+Tìm đồ uống giải khát mát lạnh,find_food
+Có món nào thanh đạm giải nhiệt không,find_food
+Tìm món nước nóng hổi,find_food
+Tôi bị dị ứng đậu phộng nên ăn món gì,find_food
+Món nào bán chạy nhất của quán,find_food
+Gợi ý món ăn nhẹ xế chiều,find_food
+Tìm món cho người ăn kiêng,find_food
+Có bún hoặc miến nào ngon không,find_food
+Tôi muốn ăn món cay nồng đậm đà,find_food
+Món nào giá rẻ dưới 40 nghìn,find_food
+Tư vấn món ngon hôm nay,find_food
+Tìm món ngon,find_food
+Gợi ý món,find_food
+Hôm nay có món gì ngon không bot,find_food
+Muốn ăn gì đó nhẹ bụng,find_food
+Quán có món ăn vặt nào ngon,find_food
+Quán có những món gì,ask_menu
+Cho tôi xem thực đơn,ask_menu
+Menu quán hôm nay có gì,ask_menu
+Xem danh sách món ăn,ask_menu
+Gửi menu cho tôi xem với,ask_menu
+Quán bán những món nào,ask_menu
+Cho xem menu của nhà hàng,ask_menu
+Thực đơn đầy đủ gồm những gì,ask_menu
+Quán phục vụ các loại đồ uống nào,ask_menu
+Danh mục các món tráng miệng,ask_menu
+Tôi muốn xem thực đơn món chay,ask_menu
+Xem menu,ask_menu
+Menu,ask_menu
+Thực đơn,ask_menu
+Có những món nào,ask_menu
+Bảng giá và menu quán,ask_menu
+Cho mình xin danh mục đồ ăn,ask_menu
+Thực đơn tổng hợp của quán,ask_menu
+Hủy,cancel
+Hủy đơn,cancel
+Hủy đặt món,cancel
+Hủy yêu cầu,cancel
+Thôi hủy đi,cancel
+Tôi muốn hủy,cancel
+Cho tôi hủy yêu cầu này,cancel
+Dừng đặt món,cancel
+Không đặt nữa,cancel
+Bỏ đơn vừa rồi,cancel
+Đừng gọi món nữa,cancel
+Hủy giúp tôi nhé,cancel
+Xin hủy đơn hàng,cancel
+Thôi không cần nữa,cancel
+Bỏ qua yêu cầu đặt món,cancel
+Hủy booking,cancel
+Chấm dứt việc đặt món,cancel
+Hủy nha,cancel
+Thôi bỏ đi,cancel
+Hủy bỏ,cancel
+Hủy chuyến,cancel
+Không mua nữa,cancel
+Hủy giùm tôi,cancel
+Đồng ý,affirm
+Đúng rồi,affirm
+Ừ,affirm
+Vâng,affirm
+Có,affirm
+Ok,affirm
+OK bạn,affirm
+Xác nhận,affirm
+Tôi xác nhận,affirm
+Chốt nhé,affirm
+Được rồi,affirm
+Đúng vậy,affirm
+Vâng đồng ý,affirm
+Chính xác,affirm
+Chuẩn rồi,affirm
+Chốt đơn,affirm
+Dạ vâng chốt đơn,affirm
+Xác nhận đặt hàng,affirm
+Tiến hành đặt giúp tôi,affirm
+Ok đặt luôn,affirm
+Đúng rồi đặt đi,affirm
+Xác nhận thông tin,affirm
+Không,deny
+Không đồng ý,deny
+Chưa,deny
+Chưa được,deny
+Sai rồi,deny
+Không phải,deny
+Chưa đúng,deny
+Thôi chưa đặt,deny
+Để sau nhé,deny
+Không muốn,deny
+Chưa vội,deny
+Không đúng thông tin,deny
+Sai địa chỉ rồi,deny
+Không chốt,deny
+Nhầm rồi,deny
+Đổi lại thông tin,deny
+Khoan đã,deny
+Xin chào,greet
+Chào bạn,greet
+Chào bot,greet
+Hello,greet
+Hi,greet
+Alo quán ơi,greet
+Chào quán nhé,greet
+Good morning,greet
+Có ai ở đó không,greet
+Hello bot,greet
+Alo,greet
+Chào buổi sáng,greet
+Chào buổi trưa,greet
+Chào buổi tối,greet
+Chào em,greet
+Hi bot tư vấn,greet
+Tạm biệt,goodbye
+Tạm biệt bạn,goodbye
+Bye,goodbye
+Bye bot,goodbye
+Cảm ơn bạn nhé,goodbye
+Cảm ơn bot nhiều,goodbye
+Hẹn gặp lại,goodbye
+Cảm ơn nha,goodbye
+Tôi đi đây tạm biệt,goodbye
+Thanks bot,goodbye
+Cảm ơn quán ăn ngon lắm,goodbye
+Chào tạm biệt nhé,goodbye
+See you again,goodbye
+Cảm ơn nhiều nha,goodbye
+Giúp tôi với,help
+Bạn có thể làm được gì,help
+Hướng dẫn sử dụng bot,help
+Bot biết làm những gì,help
+Làm sao để đặt món,help
+Cho tôi xem hướng dẫn,help
+Trợ giúp tôi với,help
+Chức năng của bot là gì,help
+Tôi cần hỗ trợ,help
+Hỗ trợ tôi đặt món,help
+Help,help
+Hướng dẫn đặt đồ ăn,help
+Bot có những tính năng nào,help
+Thời tiết hôm nay thế nào,out_of_scope
+Trời hôm nay có mưa không,out_of_scope
+Nhiệt độ ngoài trời bao nhiêu độ,out_of_scope
+Gửi cho tôi cái gif vui nhộn,out_of_scope
+Có ảnh gif con mèo không,out_of_scope
+Gửi gif đi bot,out_of_scope
+Cho xem một tấm ảnh meme hài,out_of_scope
+Gửi sticker hoặc gif xem nào,out_of_scope
+gif,out_of_scope
+[gif],out_of_scope
+gửi hình ảnh,out_of_scope
+cho xem hình ảnh,out_of_scope
+gửi file ảnh,out_of_scope
+gửi video,out_of_scope
+Thủ đô nước Pháp là gì,out_of_scope
+Ai là tổng thống Mỹ hiện tại,out_of_scope
+Kể cho tôi nghe một câu chuyện cười,out_of_scope
+Hát một bài nghe coi,out_of_scope
+Bạn có người yêu chưa,out_of_scope
+Viết code Python giúp tôi bài này,out_of_scope
+Giải phương trình bậc 2,out_of_scope
+Hôm nay chứng khoán tăng hay giảm,out_of_scope
+Giá vàng thế giới hôm nay bao nhiêu,out_of_scope
+Bạn bao nhiêu tuổi rồi,out_of_scope
+Quê bạn ở đâu,out_of_scope
+Đá bóng hôm nay đội nào thắng,out_of_scope
+Haha buồn cười quá,out_of_scope
+Hihi vui ghê,out_of_scope
+asdfghjkl,out_of_scope
+qwertyuiop,out_of_scope
+123456789,out_of_scope
+???,out_of_scope
+chấm,out_of_scope
+nói linh tinh gì vậy,out_of_scope
+bạn có thông minh không,out_of_scope
+ai tạo ra bạn,out_of_scope
+kể chuyện ma đi,out_of_scope
+mấy giờ rồi bot,out_of_scope
+hôm nay là thứ mấy,out_of_scope
+bạn có cảm xúc không,out_of_scope
+dịch câu này sang tiếng anh,out_of_scope
