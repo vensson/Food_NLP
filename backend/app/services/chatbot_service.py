@@ -6,10 +6,10 @@ import uuid
 from typing import Dict, Any, List, Optional
 from sqlalchemy.orm import Session
 from backend.app.models.entities import (
-    Conversation, Message, RagDocument, ChatbotAnalytics, User
+    Conversation, Message, RagDocument, ChatbotAnalytics, User, Order
 )
 from backend.app.repositories.food_repo import FoodRepository
-from backend.app.services.order_service import CartService
+from backend.app.services.order_service import CartService, OrderService
 from nlp.intent_classification.classifier import IntentClassifier, MultiIntentClassifier
 from nlp.entity_extraction.hybrid_extractor import HybridEntityExtractor
 from nlp.dialogue_manager.dialogue_state import DialogueState, DialogueStateManager
@@ -56,6 +56,7 @@ class ChatbotService:
         # 2. Parse current dialogue state
         state_dict = json.loads(conv.dialogue_state_json or "{}")
         current_state = DialogueState.from_dict(state_dict)
+        was_pending_confirmation = current_state.pending_order_confirmation
 
         # 3. NLP Pipeline: Intent Classification + Slot Extraction
         detected_intent = self.intent_classifier.predict(raw_message)
@@ -75,19 +76,93 @@ class ChatbotService:
 
         # Cart management intents
         if detected_intent == "ADD_TO_CART":
-            items_to_add = extracted_entities.get("food_items", [])
-            if not items_to_add and updated_state.food_name:
+            raw_lower_add = raw_message.lower()
+            items_to_add = list(extracted_entities.get("food_items", []))
+            if not items_to_add and extracted_entities.get("food_name"):
+                items_to_add = [
+                    {
+                        "food_name": extracted_entities["food_name"],
+                        "quantity": extracted_entities.get("quantity", 1),
+                    }
+                ]
+            elif (
+                not items_to_add
+                and updated_state.food_name
+                and any(w in raw_lower_add for w in ("món đó", "món này", "món vừa rồi", "nó"))
+            ):
                 items_to_add = [{"food_name": updated_state.food_name, "quantity": updated_state.quantity}]
 
             added_names = []
-            for item in items_to_add:
-                f_match = next((f for f in all_foods if item["food_name"].lower() in f["name"].lower()), None)
-                if f_match and f_match.get("is_available", True):
-                    CartService.add_item(db, cart, f_match["id"], item.get("quantity", 1))
-                    added_names.append({"name": f_match["name"], "quantity": item.get("quantity", 1)})
+            unavailable_names = []
+
+            if items_to_add:
+                for item in items_to_add:
+                    f_match = next(
+                        (f for f in all_foods if item["food_name"].lower() in f["name"].lower()),
+                        None,
+                    )
+                    if f_match:
+                        if f_match.get("is_available", True):
+                            CartService.add_item(db, cart, f_match["id"], item.get("quantity", 1))
+                            added_names.append({"name": f_match["name"], "quantity": item.get("quantity", 1)})
+                        else:
+                            unavailable_names.append(f_match["name"])
+            else:
+                # Check if user specified a generic dish category (e.g. "thêm bún vào giỏ hàng", "đặt phở")
+                generic_keywords = [
+                    "bánh mì",
+                    "hủ tiếu",
+                    "cà phê",
+                    "bánh xèo",
+                    "cánh gà",
+                    "đậu hũ",
+                    "nước dừa",
+                    "phở",
+                    "bún",
+                    "cơm",
+                    "miến",
+                    "mì",
+                    "gỏi",
+                    "lẩu",
+                    "chè",
+                    "trà",
+                ]
+                matched_kw = None
+                for kw in generic_keywords:
+                    if re.search(rf"\b{re.escape(kw)}\b", raw_lower_add):
+                        matched_kw = kw
+                        break
+
+                if matched_kw:
+                    candidates = [
+                        f
+                        for f in all_foods
+                        if f.get("is_available", True)
+                        and re.search(rf"\b{re.escape(matched_kw)}\b", f["name"].lower())
+                    ]
+                    if len(candidates) == 1:
+                        only_food = candidates[0]
+                        qty = extracted_entities.get("quantity", 1)
+                        CartService.add_item(db, cart, only_food["id"], qty)
+                        added_names.append({"name": only_food["name"], "quantity": qty})
+                    elif len(candidates) > 1:
+                        sql_data["foods"] = candidates
+                        sql_data["show_all_candidates"] = True
+                        sql_data["ambiguous_add_keyword"] = matched_kw
+                        sql_data["add_to_cart_status"] = "MULTIPLE_MATCHES"
+
+            if added_names:
+                sql_data["add_to_cart_status"] = "ADDED"
+                sql_data["added_items"] = added_names
+            elif unavailable_names and not sql_data.get("add_to_cart_status"):
+                sql_data["add_to_cart_status"] = "OUT_OF_STOCK"
+                sql_data["unavailable_food_name"] = unavailable_names[0]
+            elif not sql_data.get("add_to_cart_status"):
+                sql_data["add_to_cart_status"] = "NOT_FOUND"
+                sql_data["foods"] = RecommendationEngine.recommend_single(all_foods, top_k=4, sort_by="rating")
 
             cart_resp = CartService.get_cart_response(db, cart)
-            sql_data["cart_items"] = added_names or cart_resp["items"]
+            sql_data["cart_items"] = added_names if added_names else cart_resp["items"]
             sql_data["total_amount"] = cart_resp["total_amount"]
 
         elif detected_intent == "REMOVE_FROM_CART":
@@ -109,10 +184,56 @@ class ChatbotService:
             sql_data["cart_items"] = cart_resp["items"]
             sql_data["total_amount"] = cart_resp["total_amount"]
 
-        elif detected_intent in ("VIEW_CART", "CREATE_ORDER"):
+        elif detected_intent == "VIEW_CART":
             cart_resp = CartService.get_cart_response(db, cart)
             sql_data["cart_items"] = cart_resp["items"]
             sql_data["total_amount"] = cart_resp["total_amount"]
+
+        elif detected_intent == "CREATE_ORDER":
+            cart_resp = CartService.get_cart_response(db, cart)
+            sql_data["cart_items"] = cart_resp["items"]
+            sql_data["total_amount"] = cart_resp["total_amount"]
+            raw_lower_order = raw_message.lower()
+            is_confirming = was_pending_confirmation and any(
+                w in raw_lower_order for w in ("xác nhận", "đồng ý", "hoàn tất", "chắc chắn")
+            )
+            if is_confirming and cart.items:
+                recipient_name = (user.full_name if user else None) or "Khách hàng SmartFood"
+                recipient_phone = (user.phone if user and user.phone else None) or "0900000000"
+                delivery_address = (user.address if user and user.address else None) or "Giao tận nơi / Nhận tại quán"
+                order = OrderService.create_order_from_cart(
+                    db,
+                    cart,
+                    recipient_name=recipient_name,
+                    recipient_phone=recipient_phone,
+                    delivery_address=delivery_address,
+                    payment_method="COD",
+                    conversation_uid=conversation_uid,
+                )
+                updated_state.pending_order_confirmation = False
+                conv.dialogue_state_json = json.dumps(updated_state.to_dict(), ensure_ascii=False)
+                sql_data["created_order"] = {
+                    "order_code": order.order_code,
+                    "total_amount": order.total_amount,
+                    "status": order.status,
+                }
+                sql_data["total_amount"] = order.total_amount
+
+        elif detected_intent == "TRACK_ORDER":
+            order_q = db.query(Order)
+            if user:
+                order_q = order_q.filter(Order.user_id == user.id)
+            else:
+                order_q = order_q.filter(Order.conversation_uid == conversation_uid)
+            orders = order_q.order_by(Order.created_at.desc()).limit(5).all()
+            sql_data["orders"] = [
+                {
+                    "order_code": o.order_code,
+                    "status": o.status,
+                    "total_amount": o.total_amount,
+                }
+                for o in orders
+            ]
 
         # Menu viewing intent
         elif detected_intent == "ASK_FOOD_CATEGORY":
@@ -129,34 +250,81 @@ class ChatbotService:
 
             # Determine food style or drink intent
             target_style = updated_state.food_style
-            if any(w in raw_lower for w in ("nước uống", "đồ uống", "thức uống", "giải khát")):
+            is_drink_query = any(
+                w in raw_lower
+                for w in ("nước uống", "đồ uống", "thức uống", "giải khát", "uống nước", "tìm nước")
+            )
+            if is_drink_query:
                 target_style = "DRINK"
-            elif any(w in raw_lower for w in ("món nước", "hủ tiếu", "phở", "bún nước", "mì nước")):
+                updated_state.food_style = "DRINK"
+                updated_state.included_ingredients = []
+                updated_state.spicy_level = None
+                if updated_state.diet_type == "NON_VEGETARIAN":
+                    updated_state.diet_type = None
+            elif any(w in raw_lower for w in ("món nước", "bún nước", "mì nước")):
                 target_style = "SOUP"
+                updated_state.food_style = "SOUP"
 
-            # Keyword search (tea, coffee, desserts, bread, etc.)
+            # Keyword search (dish families, tea, coffee, desserts, bread, etc.)
             search_keyword = None
-            if any(w in raw_lower for w in ("các loại trà", "loại trà", "về trà", "trà")):
-                search_keyword = "trà"
-            elif any(w in raw_lower for w in ("cà phê", "cafe")):
-                search_keyword = "cà phê"
-            elif any(w in raw_lower for w in ("chè",)):
-                search_keyword = "chè"
-            elif any(w in raw_lower for w in ("bánh mì", "bánh mỳ")):
-                search_keyword = "bánh mì"
+            keyword_patterns = [
+                ("bánh mì", r"\b(?:bánh mì|bánh mỳ)\b"),
+                ("hủ tiếu", r"\bhủ tiếu\b"),
+                ("cà phê", r"\b(?:cà phê|cafe)\b"),
+                ("phở", r"\bphở\b"),
+                ("bún", r"\bbún\b"),
+                ("cơm", r"\bcơm\b"),
+                ("miến", r"\bmiến\b"),
+                ("mì", r"\bmì\b"),
+                ("gỏi", r"\bgỏi\b"),
+                ("lẩu", r"\blẩu\b"),
+                ("chè", r"\bchè\b"),
+                ("trà", r"\btrà\b"),
+            ]
+            for kw, kw_pat in keyword_patterns:
+                if re.search(kw_pat, raw_lower):
+                    search_keyword = kw
+                    break
 
-            # Ingredient search
-            target_ingredients = list(updated_state.included_ingredients)
-            if "ingredient" in extracted_entities and extracted_entities["ingredient"] not in target_ingredients:
-                target_ingredients.append(extracted_entities["ingredient"])
-            if any(w in raw_lower for w in ("liên quan đến gà", "liên quan tới gà", "món gà", "thịt gà", "về gà", "gà")) and "thịt gà" not in target_ingredients:
-                target_ingredients.append("thịt gà")
-            if any(w in raw_lower for w in ("liên quan đến bò", "liên quan tới bò", "món bò", "thịt bò", "về bò", "bò")) and "thịt bò" not in target_ingredients:
-                target_ingredients.append("thịt bò")
-            if any(w in raw_lower for w in ("liên quan đến tôm", "món tôm", "tôm tươi", "tôm")) and "tôm tươi" not in target_ingredients:
-                target_ingredients.append("tôm tươi")
-            if any(w in raw_lower for w in ("liên quan đến cá", "món cá", "cá lóc", "chả cá")) and "cá" not in target_ingredients:
-                target_ingredients.append("cá")
+            # If user switched from DRINK to a specific food category, clear stale DRINK filter
+            if search_keyword and search_keyword not in ("trà", "cà phê") and target_style == "DRINK":
+                target_style = None
+                updated_state.food_style = None
+
+            # Ingredient search (never include negated/excluded ingredients)
+            excluded_set = {e.lower() for e in updated_state.excluded_ingredients}
+            target_ingredients = [
+                ing for ing in updated_state.included_ingredients if ing.lower() not in excluded_set
+            ]
+            if "ingredient" in extracted_entities:
+                cand_ing = extracted_entities["ingredient"]
+                if (
+                    cand_ing.lower() not in excluded_set
+                    and cand_ing.lower() != extracted_entities.get("excluded_ingredient", "").lower()
+                    and cand_ing not in target_ingredients
+                ):
+                    target_ingredients.append(cand_ing)
+
+            ingredient_keywords = [
+                ("thịt gà", r"\b(?:liên quan đến gà|liên quan tới gà|món gà|thịt gà|về gà|gà)\b"),
+                ("thịt bò", r"\b(?:liên quan đến bò|liên quan tới bò|món bò|thịt bò|về bò|bò)\b"),
+                ("tôm tươi", r"\b(?:liên quan đến tôm|món tôm|tôm tươi|tôm)\b"),
+                ("cá", r"\b(?:liên quan đến cá|món cá|cá lóc|chả cá)\b"),
+            ]
+            for canonical_ing, pattern in ingredient_keywords:
+                if canonical_ing.lower() in excluded_set:
+                    continue
+                m_inc = re.search(pattern, raw_lower)
+                if m_inc:
+                    left_ctx = raw_lower[max(0, m_inc.start() - 25) : m_inc.start()]
+                    is_neg_ctx = bool(
+                        re.search(
+                            r"\b(không có|không chứa|không ăn|không lấy|bỏ|tránh|kiêng|ghét|dị ứng|loại trừ|không)\s*$",
+                            left_ctx,
+                        )
+                    )
+                    if not is_neg_ctx and canonical_ing not in target_ingredients:
+                        target_ingredients.append(canonical_ing)
 
             food_in_msg = extracted_entities.get("food_name")
             if food_in_msg and food_in_msg not in ("gà", "bò", "tôm", "cá", "heo"):
@@ -193,7 +361,16 @@ class ChatbotService:
                         top_k=5,
                         sort_by=sort_by
                     )
-                if not matched:
+                if not matched and (updated_state.excluded_ingredients or updated_state.diet_type):
+                    # Relax style/spicy/included constraints while strictly preserving safety/diet exclusions
+                    matched = RecommendationEngine.recommend_single(
+                        all_foods,
+                        diet_type=updated_state.diet_type,
+                        excluded_ingredients=updated_state.excluded_ingredients,
+                        top_k=4,
+                        sort_by="rating",
+                    )
+                elif not matched:
                     # Final fallback: recommend top-rated dishes
                     matched = RecommendationEngine.recommend_single(
                         all_foods,
@@ -249,6 +426,9 @@ class ChatbotService:
             sql_data["combo"] = combo
             if combo:
                 sql_data["foods"] = [item["food"] for item in combo["items"]]
+
+        # Persist any state adjustments made during SQL retrieval / relaxation
+        conv.dialogue_state_json = json.dumps(updated_state.to_dict(), ensure_ascii=False)
 
         # 6. RAG Document Retrieval
         raw_rag_docs = db.query(RagDocument).filter(RagDocument.is_approved.is_(True)).all()
@@ -310,7 +490,11 @@ class ChatbotService:
             "message": nlg_result["text"],
             "detected_intent": detected_intent,
             "detected_entities": extracted_entities,
-            "referenced_foods": sql_data.get("foods", [])[:4],
+            "referenced_foods": (
+                sql_data.get("foods", [])
+                if sql_data.get("show_all_candidates")
+                else sql_data.get("foods", [])[:4]
+            ),
             "suggested_quick_replies": quick_replies,
             "ai_mode": nlg_result["mode"],
             "latency_ms": latency_ms,

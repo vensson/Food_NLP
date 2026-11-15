@@ -131,12 +131,18 @@ class DialogueStateManager:
             ex = extracted_entities["excluded_ingredient"]
             if ex not in current_state.excluded_ingredients:
                 current_state.excluded_ingredients.append(ex)
-        elif "ingredient" in extracted_entities:
+            current_state.included_ingredients = [
+                i for i in current_state.included_ingredients if i.lower() != ex.lower()
+            ]
+        if "ingredient" in extracted_entities:
             ing = extracted_entities["ingredient"]
-            if any(w in text for w in ("không có", "không chứa", "bỏ", "tránh", "kiêng")):
+            if any(w in text for w in ("không có", "không chứa", "bỏ", "tránh", "kiêng", "dị ứng")):
                 if ing not in current_state.excluded_ingredients:
                     current_state.excluded_ingredients.append(ing)
-            else:
+                current_state.included_ingredients = [
+                    i for i in current_state.included_ingredients if i.lower() != ing.lower()
+                ]
+            elif ing.lower() not in {e.lower() for e in current_state.excluded_ingredients}:
                 if ing not in current_state.included_ingredients:
                     current_state.included_ingredients.append(ing)
 

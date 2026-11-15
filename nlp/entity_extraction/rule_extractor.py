@@ -21,6 +21,7 @@ class RuleBasedEntityExtractor:
     }
 
     FOOD_STYLE_PATTERNS: List[Tuple[str, str]] = [
+        (r"\b(nước uống|đồ uống|thức uống|nước giải khát|uống nước|tìm nước)\b", "DRINK"),
         (r"\b(món nước|có nước|nước dùng|nước lèo|súp|canh|lẩu)\b", "SOUP"),
         (r"\b(món khô|đồ khô|khô)\b", "DRY"),
         (r"\b(món trộn|bún trộn|phở trộn|miến trộn|trộn)\b", "MIXED"),
@@ -360,8 +361,6 @@ class RuleBasedEntityExtractor:
                 in_food_span = any(not (end <= s or start >= e) for s, e in occupied_spans)
                 if is_negated:
                     entities["excluded_ingredient"] = canonical_ing
-                    if "ingredient" not in entities:
-                        entities["ingredient"] = canonical_ing
                     break
                 elif not in_food_span and "ingredient" not in entities:
                     entities["ingredient"] = canonical_ing

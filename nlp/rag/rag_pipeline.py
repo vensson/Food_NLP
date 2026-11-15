@@ -197,9 +197,30 @@ class CulinaryRAGPipeline:
             return "Dạ với ngân sách và số người này, nhà hàng chưa tìm được combo hoàn toàn phù hợp. Quý khách có thể thử tăng nhẹ ngân sách hoặc nhờ em tư vấn món lẻ nhé ạ!"
 
         if intent == "ADD_TO_CART":
-            items = sql_data.get("cart_items", [])
+            add_status = sql_data.get("add_to_cart_status")
+            if add_status == "MULTIPLE_MATCHES":
+                foods = sql_data.get("foods", [])
+                kw = sql_data.get("ambiguous_add_keyword", "này")
+                list_str = "\n".join([f"• {f['name']} ({f['price']:,}đ)" for f in foods])
+                sample_name = foods[0]["name"] if foods else ""
+                return (
+                    f"Quán hiện có {len(foods)} món '{kw}' đang phục vụ để quý khách lựa chọn:\n"
+                    f"{list_str}\n\n"
+                    f"Quý khách có thể bấm nút (+) trên thẻ món bên dưới để thêm nhanh vào giỏ, "
+                    f"hoặc nhắn tên món cụ thể (ví dụ: 'Cho tôi 1 {sample_name}') nhé ạ!"
+                )
+            if add_status == "OUT_OF_STOCK":
+                unavail = sql_data.get("unavailable_food_name", "này")
+                return f"Dạ rất tiếc, món {unavail} hôm nay đang tạm hết nên chưa thể thêm vào giỏ hàng ạ. Quý khách có muốn chọn món khác không ạ?"
+            added_items = sql_data.get("added_items", [])
+            if add_status == "NOT_FOUND" or not added_items:
+                return (
+                    "Dạ em chưa rõ quý khách muốn thêm món cụ thể nào vào giỏ hàng ạ. "
+                    "Quý khách vui lòng nhắn tên món kèm số lượng (ví dụ: 'Cho tôi 1 bún bò huế') "
+                    "hoặc bấm nút (+) trên các món gợi ý bên dưới nhé!"
+                )
             total = sql_data.get("total_amount", 0)
-            items_str = ", ".join([f"{i['quantity']} {i['name']}" for i in items])
+            items_str = ", ".join([f"{i['quantity']} {i['name']}" for i in added_items])
             return f"Dạ đã thêm thành công: {items_str} vào giỏ hàng! Hiện tại giỏ hàng của quý khách có tổng tiền là {total:,} đồng. Quý khách có muốn chọn thêm món gì nữa không hay muốn chốt đơn luôn ạ?"
 
         if intent == "REMOVE_FROM_CART":
@@ -217,6 +238,13 @@ class CulinaryRAGPipeline:
             return f"Danh sách món trong giỏ hàng của quý khách:\n{list_str}\nTổng tiền: {total:,} đồng.\nQuý khách gõ 'Chốt đơn' để tiến hành đặt hàng nhé!"
 
         if intent == "CREATE_ORDER":
+            created_order = sql_data.get("created_order")
+            if created_order:
+                return (
+                    f"Dạ đơn hàng #{created_order['order_code']} của quý khách đã được xác nhận và tạo thành công! "
+                    f"Tổng thanh toán: {created_order['total_amount']:,} đồng (Thanh toán khi nhận hàng COD). "
+                    "Quý khách có thể hỏi 'Kiểm tra đơn hàng' để theo dõi trạng thái bất cứ lúc nào ạ!"
+                )
             total = sql_data.get("total_amount", 0)
             items = sql_data.get("cart_items", [])
             if not items:

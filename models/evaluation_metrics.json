@@ -6,14 +6,14 @@
     "macro_f1": 1.0
   },
   "baseline_logreg": {
-    "accuracy": 0.9892,
-    "macro_precision": 0.9904,
-    "macro_recall": 0.9889,
-    "macro_f1": 0.9891
+    "accuracy": 0.9785,
+    "macro_precision": 0.986,
+    "macro_recall": 0.9778,
+    "macro_f1": 0.9795
   },
   "entity_extraction": {
-    "precision": 0.3686,
+    "precision": 0.3727,
     "recall": 0.9619,
-    "f1": 0.533
+    "f1": 0.5372
   }
 }

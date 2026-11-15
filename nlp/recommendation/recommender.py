@@ -54,7 +54,7 @@ class RecommendationEngine:
                         continue
                 elif food_style == "DRINK":
                     # Đồ uống / giải khát
-                    if f.get("category_slug") not in ("thuc-uong-tra", "trang-mieng-che"):
+                    if f.get("category_slug") != "thuc-uong-tra":
                         continue
                 elif f.get("food_style") != food_style:
                     continue

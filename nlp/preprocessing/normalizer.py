@@ -229,7 +229,6 @@ class VietnameseTextPreprocessor:
         "them": "thêm",
         "bo": "bỏ",
         "xoa": "xóa",
-        "bot": "bớt",
         "tim": "tìm",
         "hoi": "hỏi",
         "gia": "giá",
@@ -345,6 +344,13 @@ class VietnameseTextPreprocessor:
                 if norm_tokens and norm_tokens[-1] in ("liên", "cơ", "bảo"):
                     norm_tokens.append("quan")
                     continue
+            if clean_tok == "bot":
+                next_tok = raw_tokens[i + 1].strip("?.!") if i + 1 < len(raw_tokens) else ""
+                if (norm_tokens and norm_tokens[-1] in ("giảm", "xin")) or next_tok.isdigit():
+                    norm_tokens.append("bớt")
+                else:
+                    norm_tokens.append("bot")
+                continue
             if clean_tok in cls.TOKEN_MAP:
                 mapped = cls.TOKEN_MAP[clean_tok]
                 norm_tokens.extend(mapped.split())

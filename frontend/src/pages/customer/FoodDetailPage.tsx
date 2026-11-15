@@ -35,6 +35,8 @@ export const FoodDetailPage: React.FC = () => {
       await api.post(`/foods/${id}/reviews?rating=${reviewRating}&comment=${encodeURIComponent(reviewComment)}`);
       alert('Cảm ơn bạn đã gửi đánh giá món ăn!');
       setReviewComment('');
+      const refreshed = await api.get(`/foods/${id}`);
+      setFood(refreshed.data);
     } catch {
       alert('Vui lòng đăng nhập để đánh giá món ăn.');
     }

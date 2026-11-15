@@ -8,6 +8,8 @@ export const AdminDashboard: React.FC = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [nlpMetrics, setNlpMetrics] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'foods' | 'orders' | 'nlp'>('overview');
+  const [editingPriceId, setEditingPriceId] = useState<number | null>(null);
+  const [editingPriceVal, setEditingPriceVal] = useState<string>('');
 
   const fetchData = async () => {
     try {
@@ -32,6 +34,19 @@ export const AdminDashboard: React.FC = () => {
 
   const handleToggleAvailability = async (foodId: number) => {
     await api.put(`/admin/foods/${foodId}/toggle-availability`);
+    fetchData();
+  };
+
+  const handleSavePrice = async (foodId: number) => {
+    const parsed = parseInt(editingPriceVal, 10);
+    if (!parsed || parsed <= 0) return;
+    await api.put(`/admin/foods/${foodId}/price?new_price=${parsed}`);
+    setEditingPriceId(null);
+    fetchData();
+  };
+
+  const handleOrderStatusChange = async (orderId: number, status: string) => {
+    await api.put(`/admin/orders/${orderId}/status?status=${encodeURIComponent(status)}`);
     fetchData();
   };
 
@@ -127,25 +142,112 @@ export const AdminDashboard: React.FC = () => {
                     {f.name}
                   </td>
                   <td className="p-3.5">{f.category_name}</td>
-                  <td className="p-3.5 font-bold text-orange-600">{f.price.toLocaleString('vi-VN')} đ</td>
+                  <td className="p-3.5 font-bold text-orange-600">
+                    {editingPriceId === f.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          value={editingPriceVal}
+                          onChange={(e) => setEditingPriceVal(e.target.value)}
+                          className="w-24 px-2 py-1 border border-orange-300 rounded-lg text-xs text-gray-900"
+                        />
+                        <button
+                          onClick={() => handleSavePrice(f.id)}
+                          className="px-2 py-1 bg-orange-600 text-white rounded-lg text-[11px]"
+                        >
+                          Lưu
+                        </button>
+                        <button
+                          onClick={() => setEditingPriceId(null)}
+                          className="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-[11px]"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    ) : (
+                      <span>{f.price.toLocaleString('vi-VN')} đ</span>
+                    )}
+                  </td>
                   <td className="p-3.5">{f.spicy_level_name || 'Không cay'}</td>
                   <td className="p-3.5">
                     <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${f.is_available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                       {f.is_available ? 'Còn hàng' : 'Tạm hết'}
                     </span>
                   </td>
-                  <td className="p-3.5">
+                  <td className="p-3.5 space-x-3">
                     <button
                       onClick={() => handleToggleAvailability(f.id)}
                       className="text-xs text-gray-600 hover:text-orange-600 font-semibold"
                     >
                       Đổi trạng thái
                     </button>
+                    <button
+                      onClick={() => {
+                        setEditingPriceId(f.id);
+                        setEditingPriceVal(String(f.price));
+                      }}
+                      className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
+                    >
+                      Sửa giá
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {activeTab === 'orders' && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
+          {orders.length === 0 ? (
+            <div className="p-10 text-center text-sm text-gray-400">Chưa có đơn hàng nào.</div>
+          ) : (
+            <table className="w-full text-left text-xs text-gray-600">
+              <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-100">
+                <tr>
+                  <th className="p-3.5">Mã đơn</th>
+                  <th className="p-3.5">Khách hàng</th>
+                  <th className="p-3.5">Món ăn</th>
+                  <th className="p-3.5">Tổng tiền</th>
+                  <th className="p-3.5">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {orders.map((o) => (
+                  <tr key={o.id} className="hover:bg-gray-50/50">
+                    <td className="p-3.5 font-bold text-gray-900">#{o.order_code}</td>
+                    <td className="p-3.5">
+                      <div className="font-semibold text-gray-900">{o.recipient_name}</div>
+                      <div className="text-[11px] text-gray-400">{o.recipient_phone} • {o.delivery_address}</div>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="space-y-0.5">
+                        {o.items?.map((it: any, idx: number) => (
+                          <div key={idx}>{it.quantity}x {it.name}</div>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="p-3.5 font-bold text-orange-600">{o.total_amount.toLocaleString('vi-VN')} đ</td>
+                    <td className="p-3.5">
+                      <select
+                        value={o.status}
+                        onChange={(e) => handleOrderStatusChange(o.id, e.target.value)}
+                        className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700"
+                      >
+                        <option value="PENDING">PENDING</option>
+                        <option value="CONFIRMED">CONFIRMED</option>
+                        <option value="PREPARING">PREPARING</option>
+                        <option value="DELIVERING">DELIVERING</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
 
@@ -156,13 +258,13 @@ export const AdminDashboard: React.FC = () => {
             <p className="text-xs text-gray-500 mt-1">Kết quả đo lường trực tiếp trên tập kiểm thử độc lập (test set) bằng scikit-learn</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-3">
               <h4 className="font-bold text-sm text-gray-900">1. Baseline Linear SVM (Modified Huber)</h4>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span>Accuracy:</span>
-                  <span className="font-bold text-green-600">{nlpMetrics.baseline_svm?.accuracy * 100}%</span>
+                  <span className="font-bold text-green-600">{((nlpMetrics.baseline_svm?.accuracy || 0) * 100).toFixed(2)}%</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Macro Precision:</span>
@@ -184,7 +286,7 @@ export const AdminDashboard: React.FC = () => {
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span>Accuracy:</span>
-                  <span className="font-bold text-green-600">{nlpMetrics.baseline_logreg?.accuracy * 100}%</span>
+                  <span className="font-bold text-green-600">{((nlpMetrics.baseline_logreg?.accuracy || 0) * 100).toFixed(2)}%</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Macro Precision:</span>
@@ -197,6 +299,24 @@ export const AdminDashboard: React.FC = () => {
                 <div className="flex justify-between">
                   <span>Macro F1-Score:</span>
                   <span className="font-bold text-orange-600">{nlpMetrics.baseline_logreg?.macro_f1}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-3">
+              <h4 className="font-bold text-sm text-gray-900">3. Entity Extraction (Hybrid NER)</h4>
+              <div className="space-y-1.5 text-xs">
+                <div className="flex justify-between">
+                  <span>Precision:</span>
+                  <span className="font-bold">{nlpMetrics.entity_extraction?.precision}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Recall:</span>
+                  <span className="font-bold text-green-600">{((nlpMetrics.entity_extraction?.recall || 0) * 100).toFixed(2)}%</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>F1-Score:</span>
+                  <span className="font-bold text-orange-600">{nlpMetrics.entity_extraction?.f1}</span>
                 </div>
               </div>
             </div>
