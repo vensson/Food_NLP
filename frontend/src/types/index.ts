@@ -15,6 +15,7 @@ export interface FoodItem {
   image_url: string;
   category_name: string;
   category_slug?: string;
+  item_type?: 'FOOD' | 'DRINK';
   is_available: boolean;
   serving_size: string;
   preparation_time: number;

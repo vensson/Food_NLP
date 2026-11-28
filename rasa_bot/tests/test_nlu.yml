@@ -1,0 +1,245 @@
+version: "3.1"
+
+nlu:
+- intent: ADD_TO_CART
+  examples: |
+    - Thêm 1 bún huế chay vào giỏ hàng
+    - Thêm 1 bún chả hà nội
+    - them vao gio 3 bún bò huế
+    - Lấy cho tôi 3 phần phở chay nấm hương
+    - Cho 1 phở bò viên
+    - Đặt 2 phở bò viên
+    - them vao gio 1 bún riêu cua đồng
+    - Thêm 1 lẩu gà ta hầm hạt sen
+    - Cho 1 phở gà ta lá chanh
+    - Đặt 2 cơm gà xối mỡ
+
+- intent: ASK_ALLERGENS
+  examples: |
+    - Món bánh mì thịt nướng có chứa đậu nành không
+    - Toi di ung hai san, an mon phở bò viên duoc ko
+    - Người bị dị ứng đậu phộng có ăn hủ tiếu nam vang được không
+    - Người bị dị ứng đậu phộng có ăn phở bò tái nạm được không
+    - Món cơm tấm sườn bì chả có chứa hải sản không
+    - Tôi bị dị ứng gluten, món bún chả hà nội có ăn được không
+    - Món phở bò viên có chứa hải sản không
+    - Tôi bị dị ứng đậu phộng, món cơm tấm sườn bì chả có ăn được không
+    - Những món nào không có gluten
+
+- intent: ASK_AVAILABILITY
+  examples: |
+    - bún thịt nướng con ko shop
+    - bún chả hà nội con ko shop
+    - Món phở bò tái nạm đã hết hàng chưa
+    - Bây giờ còn phục vụ bún bò huế không
+    - Quán còn bán lẩu gà ta hầm hạt sen không
+    - Bây giờ còn phục vụ bún huế chay không
+    - Bây giờ còn phục vụ phở bò viên không
+    - phở bò viên con ko shop
+    - Bây giờ còn phục vụ phở bò tái nạm không
+    - Bây giờ còn phục vụ bún chả hà nội không
+    - Quán còn bán lẩu gà ta hầm hạt sen không
+    - Món bún huế chay đã hết hàng chưa
+    - Món bún thịt nướng đã hết hàng chưa
+
+- intent: ASK_DESCRIPTION
+  examples: |
+    - Giới thiệu cho mình món bún bò huế
+    - Mô tả món lẩu gà ta hầm hạt sen giúp mình
+    - Giới thiệu cho mình món bún huế chay
+    - Mô tả món bún riêu cua đồng giúp mình
+    - Món lẩu gà ta hầm hạt sen ăn có ngon không, hương vị ra sao
+    - bánh mì thịt nướng là món như thế nào
+    - Món bún chả hà nội ăn có ngon không, hương vị ra sao
+
+- intent: ASK_FOOD_CATEGORY
+  examples: |
+    - Nhà hàng có các nhóm món ăn nào
+    - bún riêu cua đồng thuộc danh mục nào
+    - Danh mục các món nước của quán
+    - Danh mục các món nước của quán
+    - lẩu gà ta hầm hạt sen thuộc danh mục nào
+    - Quán có những loại món nào
+    - Nhà hàng có các nhóm món ăn nào
+
+- intent: ASK_INGREDIENTS
+  examples: |
+    - hủ tiếu nam vang nấu như thế nào, có những gì
+    - Món bún bò huế làm từ nguyên liệu gì
+    - Món cơm tấm sườn bì chả làm từ nguyên liệu gì
+    - phở chay nấm hương gồm những nguyên liệu gì
+    - Thành phần của món lẩu gà ta hầm hạt sen
+    - hủ tiếu nam vang gồm những nguyên liệu gì
+    - Món phở chay nấm hương làm từ nguyên liệu gì
+    - Nguyên liệu làm nên cơm gà xối mỡ
+
+- intent: ASK_PRICE
+  examples: |
+    - bún thịt nướng bn tien vay bot
+    - Hỏi giá phở chay nấm hương
+    - bún bò huế bn tien vay bot
+    - Báo giá cho mình món chè hạt sen
+    - phở bò viên bao nhiêu tiền một tô
+    - chè hạt sen bn tien vay bot
+    - phở bò tái nạm bn tien vay bot
+    - Hỏi giá chè hạt sen
+    - bún bò huế bao nhiêu tiền một tô
+    - Báo giá cho mình món phở gà ta lá chanh
+    - Món bánh mì thịt nướng có đắt không, giá thế nào
+    - Hỏi giá bún bò huế
+    - hủ tiếu nam vang bn tien vay bot
+    - Cho mình hỏi giá món bún bò huế
+    - phở bò tái nạm giá bao nhiêu
+    - gia bún thịt nướng bn
+    - bún bò huế bn tien vay bot
+    - phở gà ta lá chanh bao nhiêu tiền một tô
+    - gia chè hạt sen bn
+
+- intent: ASK_RESTAURANT_INFO
+  examples: |
+    - dia chi quan o dau
+    - Phí giao hàng là bao nhiêu
+    - Địa chỉ nhà hàng ở đâu
+    - dia chi quan o dau
+    - Địa chỉ nhà hàng ở đâu
+    - Địa chỉ nhà hàng ở đâu
+
+- intent: ASK_SPICY_LEVEL
+  examples: |
+    - Độ cay của món lẩu thái hải sản thế nào
+    - bún huế chay co cay ko
+    - phở bò viên cay cap do may
+    - phở chay nấm hương có cay lắm không bot
+    - Món bún thịt nướng có cay không
+    - phở bò viên có cay lắm không bot
+    - bún chả hà nội có cay lắm không bot
+    - Món bún thịt nướng người không ăn cay ăn được không
+    - Độ cay của món hủ tiếu nam vang thế nào
+    - Độ cay của món chè hạt sen thế nào
+    - bánh mì thịt nướng cay cap do may
+    - phở bò tái nạm cay cap do may
+
+- intent: CREATE_ORDER
+  examples: |
+    - chot don giup minh
+    - Chốt đơn
+    - Xác nhận đặt các món trong giỏ
+    - Tiến hành đặt hàng
+    - Xác nhận đặt các món trong giỏ
+    - OK chốt đơn luôn
+    - Tiến hành đặt hàng
+    - Tiến hành đặt hàng
+    - chot don giup minh
+    - OK chốt đơn luôn
+    - Chốt đơn
+
+- intent: FIND_FOOD
+  examples: |
+    - Gợi ý cho tôi các món không có thịt bò
+    - co mon nuoc nao duoi 60k ko cay
+    - co mon nuoc nao duoi 200k ko cay
+    - Tôi muốn ăn món nước dưới 40.000đ
+    - Tìm món trộn chua ngọt
+    - Tìm món ăn từ thịt heo
+    - Tìm cho tôi 2 món nước dưới 60.000đ
+    - Có món nước nào dưới 40.000đ không cay không
+    - Gợi ý cho tôi các món không có thịt bò
+    - Tìm món trộn chua ngọt
+    - Tìm món ăn từ đậu phộng
+
+- intent: GOODBYE
+  examples: |
+    - hen gap lai
+    - Cảm ơn bạn nhiều, hẹn gặp lại
+    - Chào tạm biệt
+    - Cảm ơn bot nha
+    - Bye quán
+    - Cảm ơn bạn nhiều, hẹn gặp lại
+    - Chào tạm biệt
+    - Chào tạm biệt
+    - thank you bot
+    - thank you bot
+    - tam biet
+    - Chào tạm biệt
+
+- intent: GREETING
+  examples: |
+    - Chào buổi tối
+    - Hello quán
+    - Chào bạn
+    - Hi bot
+    - chao nha hang
+    - Chào buổi sáng
+
+- intent: RECOMMEND_COMBO
+  examples: |
+    - Đi nhóm 2 người thì nên gọi những món gì ngân sách 100.000đ
+    - Gợi ý mâm cơm gia đình cho 4 người
+    - Tư vấn set ăn cho 3 người khoảng 200.000đ
+    - Tôi có 40.000đ, đi 5 người, muốn ăn món nước và không cay
+    - Gợi ý combo cho 4 người tầm 40.000đ
+    - Tôi có 300.000đ, đi 3 người, muốn ăn món nước và không cay
+    - Tôi có 40.000đ, đi 2 người, muốn ăn món nước và không cay
+    - Gợi ý combo cho 3 người tầm 60.000đ
+
+- intent: RECOMMEND_FOOD
+  examples: |
+    - goi y mon an toi
+    - Tư vấn cho mình món ngon bán chạy
+    - Mình thích ăn món nước, gợi ý giúp mình
+    - Tư vấn cho mình món ngon bán chạy
+    - Mình thích ăn món nước, gợi ý giúp mình
+    - Gợi ý cho mình món ăn trưa ngon miệng
+    - Hôm nay nên ăn gì
+    - Có món nào đặc biệt của quán không
+
+- intent: REMOVE_FROM_CART
+  examples: |
+    - Xóa hủ tiếu nam vang khỏi giỏ
+    - bo 1 lẩu thái hải sản
+    - Hủy món hủ tiếu nam vang trong giỏ
+    - Xóa phở bò viên khỏi giỏ
+    - bo 1 bún bò huế
+    - Xóa chè hạt sen khỏi giỏ
+    - bo 1 hủ tiếu nam vang
+    - Không lấy món phở bò viên nữa
+    - Bỏ một bún chả hà nội
+
+- intent: TRACK_ORDER
+  examples: |
+    - Kiểm tra đơn hàng của tôi
+    - Đơn hàng mã SF4639 đã giao chưa
+    - Đơn hàng của tôi đang ở trạng thái nào rồi
+    - Đơn hàng của tôi đang ở trạng thái nào rồi
+    - Đơn hàng mã SF7768 đã giao chưa
+    - Đơn hàng của tôi đang ở trạng thái nào rồi
+    - Theo dõi đơn hàng
+    - Đơn hàng mã SF9577 đã giao chưa
+    - Kiểm tra đơn hàng của tôi
+    - Kiểm tra đơn hàng của tôi
+
+- intent: UNKNOWN
+  examples: |
+    - Hôm nay chứng khoán tăng hay giảm
+    - Bạn có biết đá bóng không
+    - Mấy giờ rồi bot
+    - Bạn có biết đá bóng không
+    - Mấy giờ rồi bot
+    - Mấy giờ rồi bot
+    - Hôm nay chứng khoán tăng hay giảm
+    - Thủ đô của nước Pháp là gì
+    - Mấy giờ rồi bot
+    - Thủ đô của nước Pháp là gì
+    - Giá vàng hôm nay bao nhiêu
+
+- intent: VIEW_CART
+  examples: |
+    - Xem giỏ hàng
+    - Cho xem lại danh sách món đã chọn
+    - Cho xem lại danh sách món đã chọn
+    - Xem giỏ hàng
+    - Giỏ hàng của mình có những gì rồi
+    - Giỏ hàng của mình có những gì rồi
+    - Cho xem lại danh sách món đã chọn
+    - Xem giỏ hàng
+    - Hiện tại giỏ hàng có bao nhiêu tiền

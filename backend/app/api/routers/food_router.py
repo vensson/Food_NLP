@@ -20,6 +20,7 @@ def get_categories(db: Session = Depends(get_db)):
 @router.get("", response_model=List[FoodDetailResponse])
 def get_foods(
     category_slug: Optional[str] = None,
+    item_type: Optional[str] = None,
     food_style: Optional[str] = None,
     diet: Optional[str] = None,
     spicy_level: Optional[str] = None,
@@ -34,6 +35,8 @@ def get_foods(
 
     if category_slug:
         filtered = [f for f in filtered if f.get("category_slug") == category_slug]
+    if item_type:
+        filtered = [f for f in filtered if f.get("item_type") == item_type.upper()]
     if food_style:
         filtered = [f for f in filtered if f.get("food_style") == food_style]
     if diet:

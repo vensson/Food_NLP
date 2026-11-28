@@ -39,7 +39,11 @@ class Settings:
         if origin.strip()
     ]
 
-    AI_MODE: str = os.getenv("AI_MODE", "auto")  # auto, local, llm_rag
+    AI_MODE: str = os.getenv("AI_MODE", "auto")  # auto, local, llm_rag, rasa
+    USE_RASA: str = os.getenv("USE_RASA", "auto").strip().lower()  # auto, true, false
+    RASA_SERVER_URL: str = os.getenv(
+        "RASA_SERVER_URL", "http://localhost:5005/webhooks/rest/webhook"
+    ).strip()
     NLP_INTENT_MODEL_TYPE: str = os.getenv("NLP_INTENT_MODEL_TYPE", "baseline_svm")
     NLP_NER_MODEL_TYPE: str = os.getenv("NLP_NER_MODEL_TYPE", "hybrid")
 

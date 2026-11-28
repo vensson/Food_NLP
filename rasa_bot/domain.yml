@@ -1,0 +1,82 @@
+version: "3.1"
+
+intents:
+  - GREETING
+  - GOODBYE
+  - FIND_FOOD
+  - ASK_PRICE
+  - ASK_INGREDIENTS
+  - ASK_DESCRIPTION
+  - ASK_SPICY_LEVEL
+  - ASK_FOOD_CATEGORY
+  - ASK_AVAILABILITY
+  - ASK_ALLERGENS
+  - RECOMMEND_FOOD
+  - RECOMMEND_COMBO
+  - ADD_TO_CART
+  - REMOVE_FROM_CART
+  - VIEW_CART
+  - CREATE_ORDER
+  - TRACK_ORDER
+  - ASK_RESTAURANT_INFO
+  - UNKNOWN
+  - nlu_fallback
+
+entities:
+  - food_name
+  - ingredient
+  - allergen
+  - food_style
+  - diet_type
+  - spicy_level
+  - max_price
+  - min_price
+  - person_count
+  - quantity
+
+slots:
+  dialogue_state_json:
+    type: text
+    initial_value: "{}"
+    influence_conversation: false
+    mappings:
+      - type: custom
+  last_referenced_food:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  food_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: food_name
+
+responses:
+  utter_GREETING:
+    - text: "Xin chào quý khách! Em là SmartFood AI (powered by Rasa) — trợ lý tư vấn thực đơn của nhà hàng. Anh/chị muốn tìm món nước, món khô, ăn chay hay cần tư vấn theo ngân sách ạ?"
+
+  utter_GOODBYE:
+    - text: "Dạ cảm ơn quý khách đã ghé thăm SmartFood AI! Chúc quý khách một ngày thật ngon miệng và vui vẻ ạ."
+
+  utter_UNKNOWN:
+    - text: "Dạ SmartFood AI là trợ lý chuyên về ẩm thực và thực đơn của nhà hàng. Câu hỏi này nằm ngoài phạm vi hỗ trợ của em. Quý khách có thể hỏi em về thực đơn ('Xem menu'), tìm món ('Tìm món nước không cay'), hoặc kiểm tra giá món ăn nhé ạ!"
+
+actions:
+  - action_find_or_recommend_food
+  - action_ask_food_attribute
+  - action_recommend_combo
+  - action_add_to_cart
+  - action_remove_from_cart
+  - action_view_cart
+  - action_create_order
+  - action_track_order
+  - action_ask_restaurant_info
+  - action_ask_food_category
+  - action_handle_unknown
+  - action_default_fallback
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

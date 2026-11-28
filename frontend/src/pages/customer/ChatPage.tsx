@@ -80,6 +80,9 @@ export const ChatPage: React.FC = () => {
       };
 
       setMessages((prev) => [...prev, botMsg]);
+      if (Array.isArray(data.suggested_quick_replies) && data.suggested_quick_replies.length > 0) {
+        setQuickPrompts(data.suggested_quick_replies);
+      }
       refreshCart();
     } catch (err) {
       console.error(err);
@@ -99,6 +102,7 @@ export const ChatPage: React.FC = () => {
   const handleResetConversation = () => {
     localStorage.removeItem('smartfood_conv_uid');
     setConversationUid('');
+    setQuickPrompts(initialQuickPrompts);
     setMessages([
       {
         id: 'welcome_' + Date.now(),
@@ -109,12 +113,13 @@ export const ChatPage: React.FC = () => {
     ]);
   };
 
-  const quickPrompts = [
+  const initialQuickPrompts = [
+    'Chưa biết ăn gì, tư vấn giúp',
     'Tìm món nước không cay dưới 60k',
     'Gợi ý combo cho 3 người 200k',
-    'Cho tôi 2 phở bò tái nạm và 1 trà đào',
-    'Có món chay nào thanh đạm không'
+    'Có món chay nào thanh đạm không',
   ];
+  const [quickPrompts, setQuickPrompts] = useState<string[]>(initialQuickPrompts);
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 h-[calc(100vh-5rem)] flex flex-col">

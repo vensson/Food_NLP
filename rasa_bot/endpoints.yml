@@ -1,0 +1,3 @@
+# Kết nối tới Rasa Custom Action Server (rasa run actions)
+action_endpoint:
+  url: "http://localhost:5055/webhook"

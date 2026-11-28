@@ -22,6 +22,16 @@ export const FoodCard: React.FC<{ food: FoodItem }> = ({ food }) => {
               Món nước
             </span>
           )}
+          {food.food_style === 'DRINK' && (
+            <span className="bg-cyan-600/90 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">
+              Đồ uống
+            </span>
+          )}
+          {food.food_style === 'DESSERT' && (
+            <span className="bg-pink-600/90 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">
+              Tráng miệng
+            </span>
+          )}
           {food.diet_type === 'VEGAN' && (
             <span className="bg-green-600/90 backdrop-blur-sm text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">
               Thuần chay

@@ -119,8 +119,20 @@ class IntentClassifier:
                 "chuyện cười",
                 "hát một bài",
                 "code python",
+                "lập trình",
+                "python",
+                "javascript",
+                "java",
                 "phương trình",
                 "ai tạo ra",
+                "quán bên cạnh",
+                "nhà hàng bên cạnh",
+                "quán đối diện",
+                "quán khác",
+                "có đông không",
+                "đông khách không",
+                "còn bàn không",
+                "mấy bàn trống",
             )
         ) or ("mấy giờ" in t and not any(w in t for w in ("mở cửa", "đóng cửa", "giao hàng", "hoạt động"))):
             return "UNKNOWN"
@@ -167,7 +179,7 @@ class IntentClassifier:
             return "VIEW_CART"
 
         # 0.2 Combo / Group dining (check before ASK_FOOD_CATEGORY so "Đi nhóm 2 người nên gọi những món gì" matches combo)
-        if any(w in clean_no_dot for w in ("combo", "mâm cơm")) or re.search(
+        if any(w in clean_no_dot for w in ("combo", "mâm cơm", "cặp đôi", "gia đình", "nhóm bạn", "liên hoan", "hai đứa")) or re.search(
             r"\b(?:cho|đi|nhóm|hợp\s+với|dành\s+cho|với)\s+\d+\s+người\b", clean_no_dot
         ):
             return "RECOMMEND_COMBO"
@@ -207,7 +219,64 @@ class IntentClassifier:
         ):
             return "CREATE_ORDER"
 
-        # 0.6 Best-sellers / Popular / Recommendations
+        # 0.55 Allergen, cross-contamination safety & specific-dish ingredient questions (must check BEFORE FIND_FOOD / RECOMMEND_FOOD)
+        if any(
+            w in clean_no_dot
+            for w in (
+                "dùng chung dầu",
+                "dầu chiên",
+                "chế biến chung",
+                "bếp chung",
+                "dụng cụ chung",
+                "lây nhiễm chéo",
+                "nhiễm chéo",
+            )
+        ):
+            return "ASK_ALLERGENS"
+
+        # Dish-scoped allergen / ingredient check (supports both anaphora "món này/món đó" and explicit dish names)
+        allergen_terms = (
+            "dị ứng",
+            "mẫn cảm",
+            "ăn được không",
+            "đậu phộng",
+            "lạc",
+            "tôm",
+            "cua",
+            "hải sản",
+            "sữa",
+            "gluten",
+            "nước mắm",
+            "mắm ruốc",
+            "đậu nành",
+            "trứng",
+        )
+        is_search_query = bool(
+            re.search(r"\b(?:có\s+(?:món|đồ\s+uống|thức\s+uống|nước\s+uống)|(?:món|đồ\s+uống|thức\s+uống|nước\s+uống)\s+nào|tìm\s+(?:món|đồ\s+uống|thức\s+uống|nước\s+uống)|gợi\s+ý)\b", clean_no_dot)
+            or re.search(r"\b(?:không\s+chứa|không\s+có)\b", clean_no_dot)
+        )
+        if re.search(r"\b(?:món này|món đó)\b", clean_no_dot):
+            if any(w in clean_no_dot for w in allergen_terms) and any(
+                w in clean_no_dot for w in ("có", "chứa", "dùng", "dị ứng", "ăn")
+            ):
+                return "ASK_ALLERGENS"
+            if re.search(r"\b(?:món này|món đó)\s+có\s+(?:dùng\s+)?[a-zA-Z0-9_\s\u00C0-\u024F\u1EA0-\u1EF9]+", clean_no_dot):
+                if not any(w in clean_no_dot for w in ("giá", "bao nhiêu", "còn không", "cay")):
+                    return "ASK_INGREDIENTS"
+        elif not is_search_query:
+            # Explicit dish allergy suitability: "Tôi dị ứng tôm, ăn Bún hải sản chua cay được không?"
+            if any(w in clean_no_dot for w in ("dị ứng", "mẫn cảm")) and re.search(
+                r"\băn\b.*\bđược\s+(?:không|ko|k)\b", clean_no_dot
+            ):
+                return "ASK_ALLERGENS"
+            # Explicit dish allergen check: "Phở bò tái nạm có sữa không?", "Bún bò Huế có dùng nước mắm không?"
+            if re.search(
+                r"\bcó\s+(?:chứa|dùng|bỏ|cho)?\s*(?:đậu phộng|lạc|tôm|cua|hải sản|sữa|gluten|nước mắm|mắm ruốc|đậu nành|trứng)\s+(?:không|ko|k)\b",
+                clean_no_dot,
+            ):
+                return "ASK_ALLERGENS"
+
+        # 0.6 Best-sellers / Popular / Casual Mealtime Craving & Consultation Discovery
         if any(
             w in clean_no_dot
             for w in (
@@ -217,28 +286,99 @@ class IntentClassifier:
                 "phổ biến",
                 "gợi ý món",
                 "tư vấn món",
-                "gợi ý giúp mình",
-                "tư vấn giúp mình",
+                "gợi ý giúp",
+                "tư vấn giúp",
+                "tư vấn cho",
+                "chưa biết ăn gì",
+                "không biết ăn gì",
+                "ăn gì giờ",
                 "nên ăn gì",
+                "trưa nay ăn gì",
+                "tối nay ăn gì",
+                "sáng nay ăn gì",
+                "chiều nay ăn gì",
+                "hôm nay ăn gì",
+                "giờ ăn gì",
+                "ăn gì bây giờ",
+                "đói quá",
+                "đói bụng",
+                "ăn gì cho đỡ ngán",
+                "đỡ ngán",
+                "nhẹ bụng",
+                "ăn nhẹ",
+                "ăn vặt",
+                "lót dạ",
+                "ăn no",
+                "chắc bụng",
+                "trời lạnh",
+                "ấm bụng",
+                "có gì mát",
+                "mát mát",
+                "giải nhiệt",
+                "món khác",
+                "đổi món",
                 "quán có gì ngon",
+                "có gì ngon",
+                "món gì ngon",
                 "đặc biệt của quán",
+                "đặc sản",
             )
         ):
             return "RECOMMEND_FOOD"
 
+        # 0.62 Ordinal cart addition referencing suggested items (e.g. "thêm món đầu", "lấy món số 1")
+        if re.search(r"\b(?:thêm|lấy|chọn|đặt|gọi)\s+(?:cho\s+(?:tôi|mình)\s+)?(?:món\s+)?(?:đầu\s+tiên|đầu|số\s*[1-4]|thứ\s*[1-4])\b", clean_no_dot):
+            return "ADD_TO_CART"
+
+        # 0.65 Casual Add-to-Cart & Attribute guardrails before loose dish-name FIND_FOOD matching
+        has_food_kw = bool(
+            re.search(
+                r"\b(?:phở|bún|cơm|miến|hủ tiếu|mì|bánh mì|bánh xèo|gỏi|chả giò|cánh gà|đậu hũ|lẩu|chè|bánh flan|trà|cà phê|nước dừa|nước uống|đồ uống|thức uống|tráng miệng|món chay|đồ chay|món mặn|món nước|món khô|món trộn)\b",
+                clean_no_dot,
+            )
+        )
+        if has_food_kw:
+            if any(w in clean_no_dot for w in ("thêm vào giỏ", "vào giỏ", "bỏ vào giỏ")) or (
+                re.search(r"\b(?:lấy|đặt|gọi|mua|order|cho)\s+(?:tôi\s+|mình\s+)?\d+\b", clean_no_dot)
+                and not any(w in clean_no_dot for w in ("tìm", "gợi ý", "tư vấn", "dưới", "trên", "tầm", "khoảng"))
+            ):
+                return "ADD_TO_CART"
+            if any(w in clean_no_dot for w in ("giới thiệu", "mô tả", "chi tiết món", "review", "là món như thế nào", "như thế nào")) and "nấu như thế nào" not in clean_no_dot:
+                return "ASK_DESCRIPTION"
+            if any(w in clean_no_dot for w in ("bao nhiêu tiền", "mấy tiền", "nhiêu tiền", "giá bao nhiêu", "giá thế nào", "giá sao", "bao nhiêu 1", "bao nhiêu một")) and not any(
+                w in clean_no_dot for w in ("dưới", "trên", "tầm", "khoảng", "rẻ nhất", "đắt nhất")
+            ):
+                return "ASK_PRICE"
+            if any(w in clean_no_dot for w in ("còn không", "con khong", "còn món không", "còn hàng", "hết chưa", "hết món", "còn bán không")):
+                return "ASK_AVAILABILITY"
+            if any(w in clean_no_dot for w in ("nguyên liệu", "thành phần", "làm từ gì", "nấu từ gì", "nấu như thế nào", "gồm những gì", "có những gì", "gồm gì")):
+                return "ASK_INGREDIENTS"
+            if any(w in clean_no_dot for w in ("có cay không", "cay lắm không", "độ cay", "cấp độ mấy", "cap do may")) or re.search(
+                r"(?<!không\s)\bcay\s+không\b", clean_no_dot
+            ):
+                return "ASK_SPICY_LEVEL"
+
         # 0.7 Search by criteria / Price / Spice / Category / Ingredients:
-        # Price constraint queries without combo (e.g. "món nào trên 70k đi", "hơn 70k mà?", "dưới 50k", "tầm 40k")
-        if re.search(r"\b(?:trên|hơn|cao hơn|dưới|ít hơn|tầm|khoảng|từ)\s+\d+(?:[.,]\d+)?\s*(?:k|nghìn|ngàn|đ|đồng)?\b", clean_no_dot):
+        # Price constraint queries without combo (e.g. "món nào trên 70k đi", "hơn 70k mà?", "dưới 50k", "100k trở lên")
+        if re.search(
+            r"\b(?:trên|hơn|cao hơn|dưới|ít hơn|tầm|khoảng|từ|có)\s+\d+(?:[.,]\d+)?\s*(?:k|nghìn|ngàn|đ|đồng)?\b"
+            r"|\b\d+(?:[.,]\d+)?\s*(?:k|nghìn|ngàn|đ|đồng)?\s+(?:trở lên|trở xuống|đổ lại|ăn gì|mua gì)\b",
+            clean_no_dot,
+        ):
             return "FIND_FOOD"
 
-        # Spicy food searches (e.g. "món cay cấp độ 5", "tìm món cay", "món siêu cay")
+        # Spicy food searches (e.g. "món cay cấp độ 5", "tìm món cay", "đừng cay")
         # Exclude spice-level questions about a dish ("có cay không", "cay lắm không", "cấp độ mấy", "ăn được không")
-        if re.search(r"\b(?:món\s+)?(?:cay|siêu cay|cay nồng|ít cay|không cay|cấp độ\s*\d+)\b", clean_no_dot):
+        if re.search(r"\b(?:món\s+)?(?:cay|siêu cay|cay nồng|ít cay|không cay|đừng cay|cấp độ\s*\d+)\b", clean_no_dot):
             if not any(
                 w in clean_no_dot
                 for w in ("có cay không", "cay lắm không", "độ cay", "cay không", "cấp độ mấy", "cap do may", "ăn được không")
             ):
                 return "FIND_FOOD"
+
+        # Casual avoid / exclusion searches (e.g. "né thịt bò", "không ăn tôm")
+        if re.search(r"\b(?:né|tránh|kiêng|không ăn|không lấy)\s+(?:món\s+|có\s+)?(?:thịt|bò|gà|heo|tôm|cua|cá|hải sản|đậu phộng|lạc|sữa|trứng|nước mắm)\b", clean_no_dot):
+            return "FIND_FOOD"
 
         if any(
             w in clean_no_dot
@@ -261,6 +401,19 @@ class IntentClassifier:
                 "ưu đãi",
                 "tìm món",
                 "kiếm món",
+                "vừa rẻ",
+                "nhiều topping",
+                "món nào rẻ",
+                "giá rẻ",
+                "rẻ nhất",
+                "giá thấp nhất",
+                "thấp tiền nhất",
+                "ít tiền nhất",
+                "tiết kiệm nhất",
+                "đắt nhất",
+                "mắc nhất",
+                "giá cao nhất",
+                "cao tiền nhất",
             )
         ):
             return "FIND_FOOD"
@@ -270,7 +423,8 @@ class IntentClassifier:
             return "FIND_FOOD"
         if (
             re.search(
-                r"\b(?:muốn ăn|thèm|tìm|cho xem|xem|có)\s+(?:món\s+)?(?:phở|bún|cơm|miến|hủ tiếu|mì|bánh mì|gỏi|lẩu|chè|trà|cà phê|nước|đồ uống|tráng miệng)\b",
+                r"\b(?:muốn\s+ăn|muốn\s+uống|muốn|thèm|tìm|kiếm|cho\s+xem|xem|cho\s+tôi|cho\s+mình|có)\s+(?:món\s+|tô\s+|đĩa\s+|ly\s+|ổ\s+)?(?:phở|bún|cơm|miến|hủ tiếu|mì|bánh mì|bánh xèo|gỏi|chả giò|cánh gà|đậu hũ|lẩu|chè|bánh flan|trà|cà phê|nước dừa|nước|đồ uống|thức uống|tráng miệng)\b"
+                r"|^\s*(?:ăn|uống)?\s*(?:món\s+|tô\s+|đĩa\s+|ly\s+|ổ\s+)?(?:phở|bún|cơm|miến|hủ tiếu|mì|bánh mì|bánh xèo|gỏi|lẩu|chè|bánh flan|trà|cà phê|nước dừa|nước uống|đồ uống|thức uống|tráng miệng|món chay|đồ chay|món nước|món khô|món trộn)(?:\s+(?:bò|gà|heo|cá|chay|huế|tấm|riêu|mọc|đào|sen|sữa đá))?\s*$",
                 clean_no_dot,
             )
             and not any(
@@ -278,6 +432,7 @@ class IntentClassifier:
                 for w in (
                     "giá",
                     "bao nhiêu",
+                    "mấy tiền",
                     "còn không",
                     "hết chưa",
                     "nguyên liệu",
@@ -307,6 +462,13 @@ class IntentClassifier:
             probs = clf.predict_proba(X_vec)[0]
             if float(probs.max()) < 0.22:
                 return "UNKNOWN"
+
+        # Guard against misclassifying single-dish/casual utterances (e.g. "muốn phở") as group COMBO
+        if pred == "RECOMMEND_COMBO" and not (
+            any(w in clean_no_dot for w in ("combo", "mâm cơm", "gia đình", "nhóm", "tiệc", "tụ tập", "ăn chung", "set ăn"))
+            or re.search(r"\b\d+\s*người\b", clean_no_dot)
+        ):
+            pred = "FIND_FOOD"
         return pred
 
     def predict_proba(self, raw_text: str) -> Dict[str, float]:

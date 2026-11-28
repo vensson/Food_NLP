@@ -21,7 +21,8 @@ class RuleBasedEntityExtractor:
     }
 
     FOOD_STYLE_PATTERNS: List[Tuple[str, str]] = [
-        (r"\b(nước uống|đồ uống|thức uống|nước giải khát|uống nước|tìm nước)\b", "DRINK"),
+        (r"\b(nước uống|đồ uống|thức uống|nước giải khát|uống nước|tìm nước|gọi nước|đặt nước|uống gì|nước gì)\b", "DRINK"),
+        (r"\b(món tráng miệng|tráng miệng)\b", "DESSERT"),
         (r"\b(món nước|có nước|nước dùng|nước lèo|súp|canh|lẩu)\b", "SOUP"),
         (r"\b(món khô|đồ khô|khô)\b", "DRY"),
         (r"\b(món trộn|bún trộn|phở trộn|miến trộn|trộn)\b", "MIXED"),
@@ -34,7 +35,7 @@ class RuleBasedEntityExtractor:
     ]
 
     SPICY_PATTERNS: List[Tuple[str, str]] = [
-        (r"\b(không cay|ko cay|k cay|chẳng cay|không ăn cay|dị ứng cay|cấp độ\s*0|cấp\s*0)\b", "NONE"),
+        (r"\b(không cay|đừng cay|ko cay|k cay|chẳng cay|không ăn cay|dị ứng cay|cấp độ\s*0|cấp\s*0)\b", "NONE"),
         (r"\b(ít cay|cay nhẹ|hơi cay|the nhẹ|cấp độ\s*[1-2]|cấp\s*[1-2]|level\s*[1-2])\b", "MILD"),
         (r"\b(cay nồng|siêu cay|rất cay|thật cay|cực cay|cấp độ\s*[4-7]|cấp\s*[4-7]|level\s*[4-7])\b", "HOT"),
         (r"\b(cay vừa|vừa cay|ăn cay|món cay|có vị cay|cấp độ\s*3|cấp\s*3|level\s*3|cay)\b", "MEDIUM"),
@@ -46,7 +47,7 @@ class RuleBasedEntityExtractor:
         (r"\b(ngọt thanh|ngọt dịu|hảo ngọt|vị ngọt|ngọt)\b", "SWEET"),
         (r"\b(béo ngậy|vị béo|béo)\b", "RICH"),
         (r"\b(đậm đà|mặn mà|vị mặn)\b", "SALTY"),
-        (r"\b(thơm ngon|dậy vị|thanh đạm)\b", "SAVORY"),
+        (r"\b(thơm ngon|dậy vị|thanh đạm|nhẹ bụng|thanh nhẹ|đỡ ngán)\b", "SAVORY"),
     ]
 
     ALLERGEN_PATTERNS: List[Tuple[str, str]] = [
@@ -231,35 +232,69 @@ class RuleBasedEntityExtractor:
         text = self._replace_number_words(prep.normalized_text)
         entities: Dict[str, Any] = {}
 
-        # 1. Extract Price Constraints (MIN_PRICE, MAX_PRICE)
+        # 1. Extract Price Constraints (MIN_PRICE, MAX_PRICE, and price contradictions)
         # Range: "từ 30000 đồng đến 60000 đồng"
         range_match = re.search(
             r"(?:từ|khoảng)\s*(\d{4,8})\s*(?:đồng)?\s*(?:đến|tới|-)\s*(\d{4,8})\s*(?:đồng)?",
             text,
         )
         if range_match:
-            entities["min_price"] = int(range_match.group(1))
-            entities["max_price"] = int(range_match.group(2))
+            p1, p2 = int(range_match.group(1)), int(range_match.group(2))
+            if p1 > p2:
+                entities["price_conflict"] = (p1, p2)
+            entities["min_price"] = min(p1, p2)
+            entities["max_price"] = max(p1, p2)
         else:
             max_match = re.search(
-                r"(?:dưới|tối đa|không quá|đổ lại|trở xuống|tầm|khoảng|có|ngân sách|với)\s*(\d{4,8})\s*đồng",
+                r"(?:dưới|tối đa|không quá|đổ lại|trở xuống)\s*(\d{4,8})\s*đồng",
                 text,
             )
+            approx_max_match = re.search(
+                r"(?:tầm|khoảng|có|ngân sách|với)\s*(\d{4,8})\s*đồng",
+                text,
+            )
+            min_match = re.search(
+                r"(?:trên|hơn|lớn hơn|cao hơn|từ|ít nhất|tối thiểu|trở lên)\s*(\d{4,8})\s*đồng",
+                text,
+            )
+            exact_price_match = re.search(r"(?:giá|mức giá|đúng giá)\s*(\d{4,8})\s*đồng", text)
+
             if max_match:
                 entities["max_price"] = int(max_match.group(1))
-            else:
-                min_match = re.search(
-                    r"(?:trên|hơn|lớn hơn|cao hơn|từ|ít nhất|tối thiểu|trở lên)\s*(\d{4,8})\s*đồng",
-                    text,
-                )
-                if min_match:
-                    entities["min_price"] = int(min_match.group(1))
-                elif prep.extracted_money_values:
-                    # Fallback check if price expression indicated greater-than
-                    if any(w in text for w in ("trên", "hơn", "cao hơn", "lớn hơn", "từ", "trở lên")):
-                        entities["min_price"] = prep.extracted_money_values[0]
-                    else:
-                        entities["max_price"] = prep.extracted_money_values[0]
+            elif approx_max_match:
+                entities["max_price"] = int(approx_max_match.group(1))
+
+            if min_match:
+                entities["min_price"] = int(min_match.group(1))
+
+            if "max_price" not in entities and "min_price" not in entities and prep.extracted_money_values:
+                # Fallback check if price expression indicated greater-than
+                if any(w in text for w in ("trên", "hơn", "cao hơn", "lớn hơn", "từ", "trở lên")):
+                    entities["min_price"] = prep.extracted_money_values[0]
+                else:
+                    entities["max_price"] = prep.extracted_money_values[0]
+
+            # Detect contradictory price constraints (e.g. "dưới 20k nhưng giá 50k", "trên 50k nhưng dưới 20k")
+            if "min_price" in entities and "max_price" in entities and entities["min_price"] > entities["max_price"]:
+                entities["price_conflict"] = (entities["min_price"], entities["max_price"])
+            elif max_match and exact_price_match:
+                p_max = int(max_match.group(1))
+                p_exact = int(exact_price_match.group(1))
+                if p_exact > p_max:
+                    entities["price_conflict"] = (p_max, p_exact)
+            elif min_match and exact_price_match:
+                p_min = int(min_match.group(1))
+                p_exact = int(exact_price_match.group(1))
+                if p_exact < p_min:
+                    entities["price_conflict"] = (p_min, p_exact)
+            elif len(prep.extracted_money_values) >= 2 and any(
+                w in text for w in ("nhưng", "mà lại", "lại còn")
+            ):
+                p_vals = prep.extracted_money_values
+                if "max_price" in entities and any(v > entities["max_price"] for v in p_vals):
+                    entities["price_conflict"] = (entities["max_price"], max(p_vals))
+                elif "min_price" in entities and any(v < entities["min_price"] for v in p_vals):
+                    entities["price_conflict"] = (entities["min_price"], min(p_vals))
 
         # 2. Extract PERSON_COUNT (e.g. "đi 3 người", "cho 4 người")
         person_match = re.search(r"\b(\d{1,2})\s*(?:người|khách|suất ăn nhóm|bạn)\b", text)
@@ -278,11 +313,24 @@ class RuleBasedEntityExtractor:
                 entities["diet_type"] = diet_code
                 break
 
-        # 5. Extract SPICY_LEVEL
+        # 5. Extract SPICY_LEVEL (and detect contradictory spicy constraints in same utterance)
+        spicy_spans: List[Tuple[int, int]] = []
+        matched_spicy_codes: List[str] = []
         for pattern, spicy_code in self.SPICY_PATTERNS:
-            if re.search(pattern, text):
-                entities["spicy_level"] = spicy_code
-                break
+            for m_sp in re.finditer(pattern, text):
+                s_sp, e_sp = m_sp.span()
+                if any(not (e_sp <= s or s_sp >= e) for s, e in spicy_spans):
+                    continue
+                spicy_spans.append((s_sp, e_sp))
+                if spicy_code not in matched_spicy_codes:
+                    matched_spicy_codes.append(spicy_code)
+
+        if matched_spicy_codes:
+            entities["spicy_level"] = matched_spicy_codes[0]
+            if "NONE" in matched_spicy_codes and any(
+                c in matched_spicy_codes for c in ("MILD", "MEDIUM", "HOT")
+            ):
+                entities["spicy_conflict"] = matched_spicy_codes
 
         # 6. Extract FLAVOR
         for pattern, flavor_code in self.FLAVOR_PATTERNS:
@@ -290,15 +338,31 @@ class RuleBasedEntityExtractor:
                 entities["flavor"] = flavor_code
                 break
 
-        # 7. Extract ALLERGEN
+        # 7. Extract ALLERGEN & EXCLUDED_ALLERGENS (including multi-item negated clauses)
+        neg_clause_pattern = (
+            r"\b(?:không có|không chứa|không dùng|không ăn|không lấy|không bỏ|tránh|kiêng|né|dị ứng|loại trừ|ghét)\s+"
+            r"([^?.!;\n]+?)(?=\s+(?:nhưng|mà|tuy nhiên|phải|có\b|thêm|còn|không\b|$)|[?.!;]|$)"
+        )
+        neg_clause_spans: List[Tuple[int, int]] = [
+            m.span(1) for m in re.finditer(neg_clause_pattern, text)
+        ]
+
+        excluded_allergens: List[str] = []
         for pattern, allergen_code in self.ALLERGEN_PATTERNS:
-            if re.search(pattern, text):
+            for m_alg in re.finditer(pattern, text):
+                s_a, e_a = m_alg.span()
+                in_neg_clause = any(s_a >= ns and e_a <= ne for ns, ne in neg_clause_spans)
+                if in_neg_clause or re.search(r"\b(?:bỏ|không)\s*$", text[max(0, s_a - 12) : s_a]):
+                    if allergen_code not in excluded_allergens:
+                        excluded_allergens.append(allergen_code)
                 if any(
                     k in text
                     for k in ("dị ứng", "mẫn cảm", "kiêng", "kỵ", "thành phần gây dị ứng")
                 ):
-                    entities["allergen"] = allergen_code
-                    break
+                    if "allergen" not in entities:
+                        entities["allergen"] = allergen_code
+        if excluded_allergens:
+            entities["excluded_allergens"] = excluded_allergens
 
         # 8. Extract FOOD_NAME and multi-item order quantities (e.g. "Cho tôi 2 phở bò và 1 trà đào")
         matched_food_items: List[Dict[str, Any]] = []
@@ -346,25 +410,48 @@ class RuleBasedEntityExtractor:
             if generic_qty:
                 entities["quantity"] = int(generic_qty.group(1))
 
-        # 10. Extract INGREDIENT & EXCLUDED_INGREDIENT (only outside matched food_name spans unless explicitly negated)
+        # 10. Extract INGREDIENT & EXCLUDED_INGREDIENTS (supports multi-item negation and foreign dish qualifier guard)
+        occupied_ing_spans: List[Tuple[int, int]] = []
+        excluded_ingredients_list: List[str] = []
+        foreign_beef_spans: List[Tuple[int, int]] = [
+            m.span()
+            for m in re.finditer(
+                r"\bbò\s+(?:kobe|wagyu|nhật|nhật bản|bít tết|hầm rượu vang|lúc lắc|né)\b",
+                text,
+            )
+        ]
+
         for phrase, canonical_ing in self.INGREDIENT_GAZETTEER:
             for match in re.finditer(rf"(?<!\w){re.escape(phrase)}(?!\w)", text):
                 start, end = match.span()
-                # Check negation context before the ingredient ("không có thịt bò", "bỏ hành", "dị ứng đậu phộng")
+                if any(not (end <= s or start >= e) for s, e in occupied_ing_spans):
+                    continue
+                if any(not (end <= s or start >= e) for s, e in foreign_beef_spans):
+                    continue
+
+                # Check multi-item negation clause or immediate negation prefix
+                in_neg_clause = any(start >= ns and end <= ne for ns, ne in neg_clause_spans)
                 left_context = text[max(0, start - 28) : start]
-                is_negated = bool(
+                is_negated = in_neg_clause or bool(
                     re.search(
-                        r"\b(không có|không chứa|không ăn|không lấy|bỏ|tránh|kiêng|ghét|dị ứng|loại trừ|không)\s*$",
+                        r"\b(không có|không chứa|không dùng|không ăn|không lấy|bỏ|tránh|kiêng|né|ghét|dị ứng|loại trừ|không)\s*$",
                         left_context,
                     )
                 )
                 in_food_span = any(not (end <= s or start >= e) for s, e in occupied_spans)
                 if is_negated:
-                    entities["excluded_ingredient"] = canonical_ing
-                    break
-                elif not in_food_span and "ingredient" not in entities:
-                    entities["ingredient"] = canonical_ing
-                    break
+                    occupied_ing_spans.append((start, end))
+                    if canonical_ing not in excluded_ingredients_list:
+                        excluded_ingredients_list.append(canonical_ing)
+                    if "excluded_ingredient" not in entities:
+                        entities["excluded_ingredient"] = canonical_ing
+                elif not in_food_span:
+                    occupied_ing_spans.append((start, end))
+                    if "ingredient" not in entities:
+                        entities["ingredient"] = canonical_ing
+
+        if excluded_ingredients_list:
+            entities["excluded_ingredients"] = excluded_ingredients_list
 
         return entities
 

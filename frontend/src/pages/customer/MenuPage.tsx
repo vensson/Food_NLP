@@ -8,6 +8,7 @@ export const MenuPage: React.FC = () => {
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [categories, setCategories] = useState<FoodCategory[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [selectedItemType, setSelectedItemType] = useState<string>('');
   const [selectedStyle, setSelectedStyle] = useState<string>('');
   const [selectedDiet, setSelectedDiet] = useState<string>('');
   const [selectedSpicy, setSelectedSpicy] = useState<string>('');
@@ -23,6 +24,7 @@ export const MenuPage: React.FC = () => {
     setLoading(true);
     const params = new URLSearchParams();
     if (selectedCategory) params.append('category_slug', selectedCategory);
+    if (selectedItemType) params.append('item_type', selectedItemType);
     if (selectedStyle) params.append('food_style', selectedStyle);
     if (selectedDiet) params.append('diet', selectedDiet);
     if (selectedSpicy) params.append('spicy_level', selectedSpicy);
@@ -37,7 +39,7 @@ export const MenuPage: React.FC = () => {
 
   useEffect(() => {
     fetchFoods();
-  }, [selectedCategory, selectedStyle, selectedDiet, selectedSpicy, sortBy]);
+  }, [selectedCategory, selectedItemType, selectedStyle, selectedDiet, selectedSpicy, sortBy]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,6 +69,35 @@ export const MenuPage: React.FC = () => {
 
       {/* Filter Tabs */}
       <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+        {/* Food vs Drink quick separation tabs */}
+        <div className="flex items-center gap-2">
+          {[
+            { value: '', label: 'Tất cả (Món ăn & Đồ uống)' },
+            { value: 'FOOD', label: 'Thức ăn' },
+            { value: 'DRINK', label: 'Đồ uống / Giải khát' },
+          ].map((tab) => (
+            <button
+              key={tab.value || 'all'}
+              onClick={() => {
+                setSelectedItemType(tab.value);
+                if (tab.value === 'DRINK') {
+                  setSelectedCategory('thuc-uong-tra');
+                  setSelectedStyle('');
+                } else if (selectedCategory === 'thuc-uong-tra') {
+                  setSelectedCategory('');
+                }
+              }}
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                selectedItemType === tab.value
+                  ? 'bg-gray-900 text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* Categories Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <button
@@ -103,6 +134,8 @@ export const MenuPage: React.FC = () => {
               <option value="SOUP">Món nước / Canh</option>
               <option value="DRY">Món khô / Cơm / Bánh mì</option>
               <option value="MIXED">Món trộn / Sốt</option>
+              <option value="DESSERT">Tráng miệng / Chè</option>
+              <option value="DRINK">Đồ uống / Giải khát</option>
             </select>
           </div>
 

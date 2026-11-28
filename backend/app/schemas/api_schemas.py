@@ -78,6 +78,8 @@ class FoodDetailResponse(BaseModel):
     image_url: str
     category_id: int
     category_name: str
+    category_slug: str = ""
+    item_type: str = "FOOD"
     is_available: bool
     serving_size: str
     preparation_time: int

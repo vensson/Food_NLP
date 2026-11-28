@@ -1,0 +1,36 @@
+# Cấu hình Pipeline NLU & Dialogue Policies chuẩn Rasa Open Source 3.x cho Tiếng Việt
+recipe: default.v1
+assistant_id: smartfood-ai-rasa
+
+language: vi
+
+pipeline:
+  - name: WhitespaceTokenizer
+  - name: RegexFeaturizer
+  - name: LexicalSyntacticFeaturizer
+  - name: CountVectorsFeaturizer
+    min_ngram: 1
+    max_ngram: 2
+  - name: CountVectorsFeaturizer
+    analyzer: char_wb
+    min_ngram: 2
+    max_ngram: 5
+  - name: DIETClassifier
+    epochs: 80
+    constrain_similarities: true
+    entity_recognition: true
+  - name: EntitySynonymMapper
+  - name: FallbackClassifier
+    threshold: 0.30
+    ambiguity_threshold: 0.10
+
+policies:
+  - name: MemoizationPolicy
+  - name: RulePolicy
+    core_fallback_threshold: 0.30
+    core_fallback_action_name: "action_default_fallback"
+    enable_fallback_prediction: true
+  - name: TEDPolicy
+    max_history: 5
+    epochs: 60
+    constrain_similarities: true

@@ -1,0 +1,35 @@
+version: "3.1"
+
+stories:
+  - story: Tìm món nhiều lượt rồi thêm vào giỏ và chốt đơn
+    steps:
+      - intent: GREETING
+      - action: utter_GREETING
+      - intent: FIND_FOOD
+      - action: action_find_or_recommend_food
+      - intent: FIND_FOOD
+      - action: action_find_or_recommend_food
+      - intent: ADD_TO_CART
+      - action: action_add_to_cart
+      - intent: VIEW_CART
+      - action: action_view_cart
+      - intent: CREATE_ORDER
+      - action: action_create_order
+
+  - story: Hỏi mô tả món rồi hỏi giá bằng đại từ món đó
+    steps:
+      - intent: ASK_DESCRIPTION
+      - action: action_ask_food_attribute
+      - intent: ASK_PRICE
+      - action: action_ask_food_attribute
+
+  - story: Tư vấn combo và kiểm tra đơn hàng
+    steps:
+      - intent: RECOMMEND_COMBO
+      - action: action_recommend_combo
+      - intent: ADD_TO_CART
+      - action: action_add_to_cart
+      - intent: CREATE_ORDER
+      - action: action_create_order
+      - intent: TRACK_ORDER
+      - action: action_track_order

@@ -1,0 +1,102 @@
+version: "3.1"
+
+rules:
+  - rule: Chào hỏi khách hàng
+    steps:
+      - intent: GREETING
+      - action: utter_GREETING
+
+  - rule: Tạm biệt khách hàng
+    steps:
+      - intent: GOODBYE
+      - action: utter_GOODBYE
+
+  - rule: Tìm kiếm món ăn theo điều kiện
+    steps:
+      - intent: FIND_FOOD
+      - action: action_find_or_recommend_food
+
+  - rule: Gợi ý món ăn
+    steps:
+      - intent: RECOMMEND_FOOD
+      - action: action_find_or_recommend_food
+
+  - rule: Hỏi giá món
+    steps:
+      - intent: ASK_PRICE
+      - action: action_ask_food_attribute
+
+  - rule: Hỏi nguyên liệu món
+    steps:
+      - intent: ASK_INGREDIENTS
+      - action: action_ask_food_attribute
+
+  - rule: Hỏi mô tả món
+    steps:
+      - intent: ASK_DESCRIPTION
+      - action: action_ask_food_attribute
+
+  - rule: Hỏi độ cay món
+    steps:
+      - intent: ASK_SPICY_LEVEL
+      - action: action_ask_food_attribute
+
+  - rule: Hỏi tình trạng còn món
+    steps:
+      - intent: ASK_AVAILABILITY
+      - action: action_ask_food_attribute
+
+  - rule: Hỏi dị ứng & an toàn bếp
+    steps:
+      - intent: ASK_ALLERGENS
+      - action: action_ask_food_attribute
+
+  - rule: Xem danh mục & thực đơn
+    steps:
+      - intent: ASK_FOOD_CATEGORY
+      - action: action_ask_food_category
+
+  - rule: Gợi ý combo theo ngân sách & số người
+    steps:
+      - intent: RECOMMEND_COMBO
+      - action: action_recommend_combo
+
+  - rule: Thêm món vào giỏ hàng
+    steps:
+      - intent: ADD_TO_CART
+      - action: action_add_to_cart
+
+  - rule: Xóa món khỏi giỏ hàng
+    steps:
+      - intent: REMOVE_FROM_CART
+      - action: action_remove_from_cart
+
+  - rule: Xem giỏ hàng
+    steps:
+      - intent: VIEW_CART
+      - action: action_view_cart
+
+  - rule: Tạo đơn hàng
+    steps:
+      - intent: CREATE_ORDER
+      - action: action_create_order
+
+  - rule: Theo dõi đơn hàng
+    steps:
+      - intent: TRACK_ORDER
+      - action: action_track_order
+
+  - rule: Hỏi thông tin quán & chính sách
+    steps:
+      - intent: ASK_RESTAURANT_INFO
+      - action: action_ask_restaurant_info
+
+  - rule: Câu hỏi ngoài phạm vi OOD
+    steps:
+      - intent: UNKNOWN
+      - action: action_handle_unknown
+
+  - rule: Fallback khi NLU dưới ngưỡng tin cậy
+    steps:
+      - intent: nlu_fallback
+      - action: action_default_fallback

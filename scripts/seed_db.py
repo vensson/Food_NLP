@@ -47,9 +47,11 @@ CATEGORIES_DATA = [
 
 ATTRIBUTES_DATA = [
     # FOOD_STYLE (single-valued)
-    ("FOOD_STYLE", "SOUP", "Món nước", True, "Món có nước dùng, canh, súp hoặc thức uống"),
+    ("FOOD_STYLE", "SOUP", "Món nước", True, "Món có nước dùng, phở, bún nước, canh, súp hoặc lẩu"),
     ("FOOD_STYLE", "DRY", "Món khô", True, "Món khô, cơm, bánh mì, đồ chiên nướng"),
     ("FOOD_STYLE", "MIXED", "Món trộn / Sệt", True, "Món trộn có sốt sệt hoặc ăn kèm chén nước chấm"),
+    ("FOOD_STYLE", "DESSERT", "Tráng miệng / Chè", True, "Chè truyền thống, bánh flan và món tráng miệng"),
+    ("FOOD_STYLE", "DRINK", "Đồ uống / Giải khát", True, "Trà trái cây, cà phê, nước dừa và thức uống giải khát"),
     # DIET (single-valued)
     ("DIET", "VEGETARIAN", "Món chay (có thể có trứng/sữa)", True, "Không chứa thịt, cá, hải sản, nước mắm mặn"),
     ("DIET", "VEGAN", "Thuần chay (Vegan)", True, "Hoàn toàn từ thực vật, không thịt, cá, trứng, sữa, mật ong"),
@@ -684,7 +686,7 @@ FOODS_DATA = [
         "slug": "mi-xao-bo-rau-cai",
         "category_slug": "mon-kho-tron-banh-mi",
         "price": 52000,
-        "description": "Mì sợi lúa mì xào áp chảo cùng thịt bò mềm, cải ngọt, cà rốt và sốt dầu hào nước tương.",
+        "description": "Mì sợi lúa mì xào áp chảo cùng thịt bò mềm, cải ngọt, cà rốt và sốt nước tương tỏi thơm lừng.",
         "image_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=800&auto=format&fit=crop&q=80",
         "serving_size": "1 đĩa (450g)",
         "person_count": 1,
@@ -864,7 +866,7 @@ FOODS_DATA = [
         "allergen_verified": True,
         "style": ("DRY", "FIXED"),
         "diet": ("VEGAN", "DERIVED_FROM_RECIPE"),
-        "spicy": ("MILD", "FIXED"),
+        "spicy": ("NONE", "FIXED"),
         "temp": ("HOT", "FIXED"),
         "flavors": ["SALTY", "SWEET", "SAVORY"],
         "meals": ["LUNCH", "DINNER"],
@@ -1204,7 +1206,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("SOUP", "FIXED"),
+        "style": ("DESSERT", "FIXED"),
         "diet": ("VEGAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1225,7 +1227,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("MIXED", "FIXED"),
+        "style": ("DESSERT", "FIXED"),
         "diet": ("VEGAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1246,7 +1248,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("DRY", "FIXED"),
+        "style": ("DESSERT", "FIXED"),
         "diet": ("VEGETARIAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1269,7 +1271,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": True,
         "allergen_verified": True,
-        "style": ("SOUP", "FIXED"),
+        "style": ("DRINK", "FIXED"),
         "diet": ("VEGAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1290,7 +1292,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("SOUP", "FIXED"),
+        "style": ("DRINK", "FIXED"),
         "diet": ("VEGETARIAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1311,7 +1313,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("SOUP", "FIXED"),
+        "style": ("DRINK", "FIXED"),
         "diet": ("VEGETARIAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1332,7 +1334,7 @@ FOODS_DATA = [
         "is_available": True,
         "is_featured": False,
         "allergen_verified": True,
-        "style": ("SOUP", "FIXED"),
+        "style": ("DRINK", "FIXED"),
         "diet": ("VEGAN", "DERIVED_FROM_RECIPE"),
         "spicy": ("NONE", "FIXED"),
         "temp": ("COLD", "FIXED"),
@@ -1522,10 +1524,6 @@ def seed_database(db: Session) -> dict:
     # 7. Foods (56 structured Vietnamese dishes)
     created_foods = 0
     for f_data in FOODS_DATA:
-        existing = db.query(Food).filter(Food.slug == f_data["slug"]).first()
-        if existing:
-            continue
-
         ing_objs = [ing_map[i_slug] for i_slug in f_data["ingredients"]]
         assignments = [
             ("FOOD_STYLE", f_data["style"][0], f_data["style"][1]),
@@ -1538,12 +1536,30 @@ def seed_database(db: Session) -> dict:
         for ml in f_data["meals"]:
             assignments.append(("MEAL_TIME", ml, "FIXED"))
 
-        # Validate domain consistency before inserting
+        # Validate domain consistency before inserting or syncing
         validate_attribute_assignments(
             assignments,
             ingredient_vegetarian_flags=[i.is_vegetarian for i in ing_objs],
             ingredient_vegan_flags=[i.is_vegan for i in ing_objs],
+            category_slug=f_data["category_slug"],
         )
+
+        existing = db.query(Food).filter(Food.slug == f_data["slug"]).first()
+        if existing:
+            existing.description = f_data["description"]
+            existing.category_id = cat_map[f_data["category_slug"]].id
+            db.query(FoodAttributeMapping).filter(FoodAttributeMapping.food_id == existing.id).delete()
+            for group, code, source in assignments:
+                attr_obj = attr_map[(group, code)]
+                db.add(
+                    FoodAttributeMapping(
+                        food_id=existing.id,
+                        attribute_id=attr_obj.id,
+                        attribute_group=group,
+                        source_type=source,
+                    )
+                )
+            continue
 
         food = Food(
             name=f_data["name"],

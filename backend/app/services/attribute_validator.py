@@ -15,6 +15,7 @@ def validate_attribute_assignments(
     assignments: List[Tuple[str, str, str]],
     ingredient_vegetarian_flags: Optional[Iterable[bool]] = None,
     ingredient_vegan_flags: Optional[Iterable[bool]] = None,
+    category_slug: Optional[str] = None,
 ) -> None:
     """Validate a list of (attribute_group, value_code, source_type) tuples for a single food item.
 
@@ -25,6 +26,8 @@ def validate_attribute_assignments(
        non-customizable values simultaneously on the same dish.
     4. A dish cannot be assigned DIET=VEGETARIAN if any of its ingredients is non-vegetarian.
        A dish cannot be assigned DIET=VEGAN if any of its ingredients is non-vegan.
+    5. Category/Food-style consistency: beverages in 'thuc-uong-tra' must use FOOD_STYLE='DRINK',
+       and desserts in 'trang-mieng-che' must use FOOD_STYLE='DESSERT'.
     """
     seen_single_valued: Dict[str, str] = {}
 
@@ -41,6 +44,16 @@ def validate_attribute_assignments(
                     f"không thể gán đồng thời '{seen_single_valued[group]}' và '{code}'."
                 )
             seen_single_valued[group] = code
+
+        if group == "FOOD_STYLE":
+            if category_slug == "thuc-uong-tra" and code != "DRINK":
+                raise AttributeValidationError(
+                    f"Đồ uống thuộc nhóm 'thuc-uong-tra' phải gán FOOD_STYLE='DRINK', không thể gán '{code}'."
+                )
+            if category_slug == "trang-mieng-che" and code != "DESSERT":
+                raise AttributeValidationError(
+                    f"Tráng miệng thuộc nhóm 'trang-mieng-che' phải gán FOOD_STYLE='DESSERT', không thể gán '{code}'."
+                )
 
         if group == "DIET" and code == "VEGETARIAN" and ingredient_vegetarian_flags is not None:
             if not all(ingredient_vegetarian_flags):

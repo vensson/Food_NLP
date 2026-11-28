@@ -59,6 +59,9 @@ class FoodRepository:
                 ]
             })
 
+        cat_slug = food.category.slug if food.category else ""
+        item_type = "DRINK" if (cat_slug == "thuc-uong-tra" or style == "DRINK") else "FOOD"
+
         return {
             "id": food.id,
             "name": food.name,
@@ -68,7 +71,8 @@ class FoodRepository:
             "image_url": food.image_url,
             "category_id": food.category_id,
             "category_name": food.category.name if food.category else "",
-            "category_slug": food.category.slug if food.category else "",
+            "category_slug": cat_slug,
+            "item_type": item_type,
             "is_available": food.is_available,
             "serving_size": food.serving_size,
             "person_count_suitability": food.person_count_suitability,
